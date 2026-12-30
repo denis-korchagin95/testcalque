@@ -86,19 +86,30 @@ static void * cache_alloc(size_t size)
 }
 
 
-static int write_uint32(FILE * f, uint32_t v)
+struct writer {
+    FILE * file;
+    uint64_t hash;
+};
+
+static int write_bytes(struct writer * writer, const void * bytes, size_t len)
 {
-    return fwrite(&v, sizeof(v), 1, f) == 1;
+    writer->hash = hash_bytes(writer->hash, bytes, len);
+    return fwrite(bytes, 1, len, writer->file) == len;
 }
 
-static int write_int64(FILE * f, int64_t v)
+static int write_uint32(struct writer * writer, uint32_t v)
 {
-    return fwrite(&v, sizeof(v), 1, f) == 1;
+    return write_bytes(writer, &v, sizeof(v));
 }
 
-static int write_uint64(FILE * f, uint64_t v)
+static int write_int64(struct writer * writer, int64_t v)
 {
-    return fwrite(&v, sizeof(v), 1, f) == 1;
+    return write_bytes(writer, &v, sizeof(v));
+}
+
+static int write_uint64(struct writer * writer, uint64_t v)
+{
+    return write_bytes(writer, &v, sizeof(v));
 }
 
 
@@ -144,62 +155,57 @@ static int buf_read_uint64(struct read_buffer * buf, uint64_t * v)
 static struct string * buf_read_string_field(struct read_buffer * buf)
 {
     uint32_t len;
+    const unsigned char * value;
+
     if (!buf_read_uint32(buf, &len)) return NULL;
     if (len == 0xFFFFFFFF) return NULL;
-    if (len == 0) {
-        return make_string("", 0);
-    }
-    if (buf->pos + len > buf->len) return NULL;
-    {
-        struct string * s = make_string((const char *)(buf->data + buf->pos), len);
-        buf->pos += len;
-        return s;
-    }
+    value = buf_skip(buf, len);
+    return value == NULL ? NULL : make_string((const char *) value, len);
 }
 
 
-static int write_string_field(FILE * f, struct string * s)
+static int write_string_field(struct writer * writer, struct string * s)
 {
     if (s == NULL) {
-        return write_uint32(f, 0xFFFFFFFF);
+        return write_uint32(writer, 0xFFFFFFFF);
     }
-    if (!write_uint32(f, s->len)) return 0;
+    if (!write_uint32(writer, s->len)) return 0;
     if (s->len > 0) {
-        if (fwrite(s->value, 1, s->len, f) != s->len) return 0;
+        if (!write_bytes(writer, s->value, s->len)) return 0;
     }
     return 1;
 }
 
-static int serialize_test_suite(FILE * f, struct test_suite * suite)
+static int serialize_test_suite(struct writer * writer, struct test_suite * suite)
 {
     uint32_t name_len;
     unsigned int i;
 
     name_len = (uint32_t)strlen(suite->name);
-    if (!write_uint32(f, name_len)) return 0;
-    if (fwrite(suite->name, 1, name_len, f) != name_len) return 0;
+    if (!write_uint32(writer, name_len)) return 0;
+    if (!write_bytes(writer, suite->name, name_len)) return 0;
 
-    if (!write_uint32(f, suite->tests_count)) return 0;
+    if (!write_uint32(writer, suite->tests_count)) return 0;
 
     for (i = 0; i < suite->tests_count; ++i) {
         struct abstract_test * test = suite->tests[i];
 
-        if (!write_uint32(f, test->kind)) return 0;
-        if (!write_uint32(f, test->flags)) return 0;
-        if (!write_uint32(f, test->timeout)) return 0;
-        if (!write_string_field(f, test->name)) return 0;
+        if (!write_uint32(writer, test->kind)) return 0;
+        if (!write_uint32(writer, test->flags)) return 0;
+        if (!write_uint32(writer, test->timeout)) return 0;
+        if (!write_string_field(writer, test->name)) return 0;
 
         if (test->kind == TEST_KIND_PROGRAM_RUNNER) {
             struct program_runner_test * prt = (struct program_runner_test *)test;
-            if (!write_uint32(f, prt->given_type)) return 0;
-            if (!write_string_field(f, prt->given_filename)) return 0;
-            if (!write_string_field(f, prt->given_file_content)) return 0;
-            if (!write_string_field(f, prt->given_path)) return 0;
-            if (!write_string_field(f, prt->program_path)) return 0;
-            if (!write_string_field(f, prt->program_args)) return 0;
-            if (!write_string_field(f, prt->expected_stdout)) return 0;
-            if (!write_string_field(f, prt->expected_stderr)) return 0;
-            if (!write_uint32(f, prt->expected_exit_code)) return 0;
+            if (!write_uint32(writer, prt->given_type)) return 0;
+            if (!write_string_field(writer, prt->given_filename)) return 0;
+            if (!write_string_field(writer, prt->given_file_content)) return 0;
+            if (!write_string_field(writer, prt->given_path)) return 0;
+            if (!write_string_field(writer, prt->program_path)) return 0;
+            if (!write_string_field(writer, prt->program_args)) return 0;
+            if (!write_string_field(writer, prt->expected_stdout)) return 0;
+            if (!write_string_field(writer, prt->expected_stderr)) return 0;
+            if (!write_uint32(writer, prt->expected_exit_code)) return 0;
         }
     }
     return 1;
@@ -211,18 +217,14 @@ static struct test_suite * deserialize_test_suite(
     struct source * source
 ) {
     uint32_t name_len, tests_count, i;
+    const unsigned char * name_bytes;
     const char * name;
     struct test_suite * suite;
 
     if (!buf_read_uint32(buf, &name_len)) return NULL;
-    if (buf->pos + name_len > buf->len) return NULL;
-    {
-        char * name_buf = memory_blob_pool_alloc(&memory_pool, name_len + 1);
-        memcpy(name_buf, buf->data + buf->pos, name_len);
-        name_buf[name_len] = '\0';
-        buf->pos += name_len;
-        name = name_buf;
-    }
+    name_bytes = buf_skip(buf, name_len);
+    if (name_bytes == NULL) return NULL;
+    name = make_string((const char *) name_bytes, name_len)->value;
 
     if (!buf_read_uint32(buf, &tests_count)) return NULL;
 
@@ -373,6 +375,7 @@ static bool read_entry(struct cache_store * store, struct read_buffer * buf)
     if (!buf_read_int64(buf, &values.file_size)) return false;
     if (!buf_read_uint64(buf, &values.inode)) return false;
     if (!buf_read_uint64(buf, &values.content_hash)) return false;
+    if (!buf_read_uint64(buf, &values.data_hash)) return false;
     if (!buf_read_uint32(buf, &values.data_len)) return false;
     values.data = buf_skip(buf, values.data_len);
     if (values.data == NULL) return false;
@@ -385,33 +388,39 @@ static bool read_entry(struct cache_store * store, struct read_buffer * buf)
     return true;
 }
 
-static void write_entry(FILE * f, struct cache_entry * entry)
+static void write_entry(struct writer * writer, struct cache_entry * entry)
 {
     uint32_t path_size = (uint32_t) strlen(entry->path) + 1;
-    long data_len_pos, data_end;
+    long header_pos, data_pos, data_end;
 
-    write_uint32(f, path_size);
-    fwrite(entry->path, 1, path_size, f);
-    write_int64(f, entry->changed_at);
-    write_int64(f, entry->modified_at);
-    write_int64(f, entry->file_size);
-    write_uint64(f, entry->inode);
-    write_uint64(f, entry->content_hash);
+    write_uint32(writer, path_size);
+    write_bytes(writer, entry->path, path_size);
+    write_int64(writer, entry->changed_at);
+    write_int64(writer, entry->modified_at);
+    write_int64(writer, entry->file_size);
+    write_uint64(writer, entry->inode);
+    write_uint64(writer, entry->content_hash);
 
     if (entry->data != NULL) {
-        write_uint32(f, entry->data_len);
-        fwrite(entry->data, 1, entry->data_len, f);
+        write_uint64(writer, entry->data_hash);
+        write_uint32(writer, entry->data_len);
+        write_bytes(writer, entry->data, entry->data_len);
         return;
     }
 
-    data_len_pos = ftell(f);
-    write_uint32(f, 0);
-    serialize_test_suite(f, entry->suite);
-    data_end = ftell(f);
+    header_pos = ftell(writer->file);
+    write_uint64(writer, 0);
+    write_uint32(writer, 0);
+    data_pos = ftell(writer->file);
 
-    fseek(f, data_len_pos, SEEK_SET);
-    write_uint32(f, (uint32_t) (data_end - data_len_pos - (long) sizeof(uint32_t)));
-    fseek(f, data_end, SEEK_SET);
+    writer->hash = HASH_INITIAL_VALUE;
+    serialize_test_suite(writer, entry->suite);
+    data_end = ftell(writer->file);
+
+    fseek(writer->file, header_pos, SEEK_SET);
+    write_uint64(writer, writer->hash);
+    write_uint32(writer, (uint32_t) (data_end - data_pos));
+    fseek(writer->file, data_end, SEEK_SET);
 }
 
 static bool should_be_saved(struct cache_entry * entry)
@@ -495,7 +504,8 @@ struct test_suite * cache_lookup(struct cache_store * store, struct source * sou
         entry->content_hash = content_hash;
     }
 
-    if (entry->data != NULL) {
+    /* a damaged file must not change the results of tests */
+    if (entry->data != NULL && hash_bytes(HASH_INITIAL_VALUE, entry->data, entry->data_len) == entry->data_hash) {
         struct read_buffer buf;
         buf.data = entry->data;
         buf.len = entry->data_len;
@@ -522,7 +532,7 @@ void cache_update(struct cache_store * store, struct source * source, struct tes
 
 void cache_save(struct cache_store * store, const char * path)
 {
-    FILE * f;
+    struct writer writer;
     char * temporary_path;
     size_t temporary_path_size = strlen(path) + 32;
     uint32_t i, saved_count = 0;
@@ -534,8 +544,9 @@ void cache_save(struct cache_store * store, const char * path)
     temporary_path = cache_alloc(temporary_path_size);
     snprintf(temporary_path, temporary_path_size, "%s.%ld", path, (long) getpid());
 
-    f = fopen(temporary_path, "wb");
-    if (f == NULL) return;
+    writer.file = fopen(temporary_path, "wb");
+    if (writer.file == NULL) return;
+    writer.hash = HASH_INITIAL_VALUE;
 
     for (i = 0; i < store->entry_count; ++i) {
         struct cache_entry * entry = &store->entries[i];
@@ -547,18 +558,18 @@ void cache_save(struct cache_store * store, const char * path)
         }
     }
 
-    fwrite(CACHE_MAGIC, 1, CACHE_MAGIC_SIZE, f);
-    write_uint32(f, CACHE_VERSION);
-    write_uint32(f, saved_count);
+    write_bytes(&writer, CACHE_MAGIC, CACHE_MAGIC_SIZE);
+    write_uint32(&writer, CACHE_VERSION);
+    write_uint32(&writer, saved_count);
 
     for (i = 0; i < store->entry_count; ++i) {
         if (store->entries[i].path != NULL) {
-            write_entry(f, &store->entries[i]);
+            write_entry(&writer, &store->entries[i]);
         }
     }
 
-    is_written = !ferror(f);
-    if (fclose(f) != 0 || !is_written || rename(temporary_path, path) != 0) {
+    is_written = !ferror(writer.file);
+    if (fclose(writer.file) != 0 || !is_written || rename(temporary_path, path) != 0) {
         remove(temporary_path);
     }
 }

@@ -136,3 +136,14 @@ the same file: not written
 another file: written
 
 @endtest
+
+@test("It should ignore the damaged data of the cache")
+@whenRun("./testers/damaged-cache.sh")
+@expectOutput("stdout")
+Test Suite: suite.test
+          PASS Some test
+
+exit code 0
+failures: 0
+
+@endtest

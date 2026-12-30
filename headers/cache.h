@@ -8,7 +8,7 @@
 
 #define CACHE_MAGIC "JCUNIT\0"
 #define CACHE_MAGIC_SIZE 8
-#define CACHE_VERSION 16
+#define CACHE_VERSION 17
 #define CACHE_FILENAME ".jcunit_cache"
 
 struct test_suite;
@@ -23,6 +23,7 @@ struct cache_entry {
     uint64_t content_hash;
     struct test_suite * suite;
     const unsigned char * data;
+    uint64_t data_hash;
     uint32_t data_len;
     bool is_used;
 };
