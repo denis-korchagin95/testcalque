@@ -19,7 +19,7 @@ wrong stdout
 stderr line
 @@endtest
 
-@whenRun("./bin/jcunit")
+@whenRun("./bin/testcalque")
 @expectExitCode("2")
 @expectOutput("stdout")
 F                                                  (100%)
@@ -50,7 +50,7 @@ stdout line
 wrong stderr
 @@endtest
 
-@whenRun("./bin/jcunit")
+@whenRun("./bin/testcalque")
 @expectExitCode("2")
 @expectOutput("stdout")
 F                                                  (100%)
@@ -81,7 +81,7 @@ wrong stdout
 wrong stderr
 @@endtest
 
-@whenRun("./bin/jcunit")
+@whenRun("./bin/testcalque")
 @expectExitCode("2")
 @expectOutput("stdout")
 F                                                  (100%)

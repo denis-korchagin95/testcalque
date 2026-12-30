@@ -51,7 +51,7 @@ stderr line
 
 @@endtest
 
-@whenRun("./bin/jcunit", args="--no-cache")
+@whenRun("./bin/testcalque", args="--no-cache")
 @expectOutput("stdout")
 S                                                  (100%)
 
@@ -70,9 +70,9 @@ tests/fixtures/sample-input.txt
 
 @endtest
 
-@test("It should run jcunit on a referenced test file")
+@test("It should run testcalque on a referenced test file")
 @given("reference", path="tests/fixtures/reference-inner.test")
-@whenRun("./bin/jcunit", args="--no-cache")
+@whenRun("./bin/testcalque", args="--no-cache")
 @expectOutput("stdout")
 .                                                  (100%)
 
@@ -123,8 +123,8 @@ some content
 
 @test("It should not pass its own stdin to a program without @given stdin")
 @given("stdin")
-stdin of jcunit
-@whenRun("./bin/jcunit", args="--no-cache tests/fixtures/empty-stdin-inner.test")
+stdin of testcalque
+@whenRun("./bin/testcalque", args="--no-cache tests/fixtures/empty-stdin-inner.test")
 @expectOutput("stdout")
 ...                                                (100%)
 

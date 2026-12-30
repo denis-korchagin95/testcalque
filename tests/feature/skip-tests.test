@@ -10,7 +10,7 @@
 
 @@endtest
 
-@whenRun("./bin/jcunit")
+@whenRun("./bin/testcalque")
 @expectOutput("stderr")
 
 @endtest
@@ -27,7 +27,7 @@
 
 @@endtest
 
-@whenRun("./bin/jcunit", args="--run-mode=detail")
+@whenRun("./bin/testcalque", args="--run-mode=detail")
 @expectOutput("stdout")
 Test Suite: some-test.test
        SKIPPED It should tokenize an 'EOF' token on empty file
@@ -50,7 +50,7 @@ Passed: 0, Skipped: 1, Errors: 0, Failed: 0, Incomplete: 0
 
 @@endtest
 
-@whenRun("./bin/jcunit", args="--run-mode=passthrough")
+@whenRun("./bin/testcalque", args="--run-mode=passthrough")
 @expectOutput("stdout")
 S                                                  (100%)
 
@@ -73,7 +73,7 @@ stdout line
 stderr line
 @@endtest
 
-@whenRun("./bin/jcunit", args="--no-cache")
+@whenRun("./bin/testcalque", args="--no-cache")
 @expectOutput("stdout")
 S                                                  (100%)
 

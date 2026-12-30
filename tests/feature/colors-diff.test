@@ -3,12 +3,12 @@
 
 @@test("A failure test")
 @@given("file")
-@@whenRun("./bin/jcunit")
+@@whenRun("./bin/testcalque")
 @@expectOutput("stdout")
 Some output
 @@endtest
 
-@whenRun("./bin/jcunit", args="--colors")
+@whenRun("./bin/testcalque", args="--colors")
 @expectExitCode("2")
 @expectOutput("stdout")
 F                                                  (100%)
@@ -33,12 +33,12 @@ Passed: 0, Skipped: 0, Errors: 0, [31mFailed: 1[0m, Incomplete: 0
 
 @@test("A failure test")
 @@given("file")
-@@whenRun("./bin/jcunit")
+@@whenRun("./bin/testcalque")
 @@expectOutput("stdout")
 Some output
 @@endtest
 
-@whenRun("./bin/jcunit")
+@whenRun("./bin/testcalque")
 @expectExitCode("2")
 @expectOutput("stdout")
 F                                                  (100%)
@@ -69,12 +69,12 @@ Passed: 0, Skipped: 0, Errors: 0, Failed: 1, Incomplete: 0
 
 @@test("A failure test")
 @@given("file", filename="some-test.test")
-@@whenRun("./bin/jcunit")
+@@whenRun("./bin/testcalque")
 @@expectOutput("stdout")
 Some output
 @@endtest
 
-@whenRun("./bin/jcunit", args="--colors")
+@whenRun("./bin/testcalque", args="--colors")
 @expectExitCode("2")
 @expectOutput("stdout")
 EF                                                 (100%)

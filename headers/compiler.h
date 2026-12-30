@@ -1,5 +1,5 @@
-#ifndef JCUNIT_COMPILER_H
-#define JCUNIT_COMPILER_H 1
+#ifndef TESTCALQUE_COMPILER_H
+#define TESTCALQUE_COMPILER_H 1
 
 #define TEST_FLAG_HAS_GIVEN     (1)
 #define TEST_FLAG_HAS_WHEN      (2)
@@ -58,4 +58,4 @@ struct program_runner_test {
 
 struct test_suite * compile_test_suite(struct source * source);
 
-#endif /* JCUNIT_COMPILER_H */
+#endif /* TESTCALQUE_COMPILER_H */

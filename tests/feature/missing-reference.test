@@ -17,7 +17,7 @@ tests/fixtures
 
 @@endtest
 
-@whenRun("./bin/jcunit", args="--no-cache --run-mode=detail {{file}}")
+@whenRun("./bin/testcalque", args="--no-cache --run-mode=detail {{file}}")
 @expectExitCode("2")
 @expectOutput("stdout")
 Test Suite: {{any}}

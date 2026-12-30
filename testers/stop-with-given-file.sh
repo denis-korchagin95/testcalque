@@ -1,6 +1,6 @@
 #!/bin/sh
 # Usage: stop-with-given-file.sh <arguments of @given>
-jcunit="$(pwd)/bin/jcunit"
+testcalque="$(pwd)/bin/testcalque"
 dir=$(mktemp -d) || exit 1
 trap 'rm -rf "${dir:?}"' EXIT
 cd "$dir" || exit 1
@@ -14,7 +14,7 @@ END
 chmod +x hang.sh
 printf '@test("A stopped test")\n@given(%s)\nsome text\n@whenRun("./hang.sh")\n@expectOutput("stdout")\n@endtest\n' "$1" > stopped.test
 
-"$jcunit" --no-cache stopped.test > /dev/null &
+"$testcalque" --no-cache stopped.test > /dev/null &
 pid=$!
 while [ ! -f path ] && kill -0 "$pid"; do
     sleep 0.1

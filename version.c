@@ -1,1 +1,1 @@
-const char * JCUNIT_VERSION = "1.4.0";
+const char * TESTCALQUE_VERSION = "1.4.0";

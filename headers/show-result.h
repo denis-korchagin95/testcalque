@@ -1,5 +1,5 @@
-#ifndef JCUNIT_SHOW_RESULT_H
-#define JCUNIT_SHOW_RESULT_H 1
+#ifndef TESTCALQUE_SHOW_RESULT_H
+#define TESTCALQUE_SHOW_RESULT_H 1
 
 #include <stdio.h>
 
@@ -18,4 +18,4 @@ void show_error_test_result(FILE * output, struct abstract_test_result * test_re
 void show_failure_test_result(FILE * output, struct abstract_test_result * test_result, unsigned int failure_number);
 void show_incomplete_test_result(FILE * output, struct abstract_test_result * test_result, unsigned int incomplete_number);
 
-#endif /* JCUNIT_SHOW_RESULT_H */
+#endif /* TESTCALQUE_SHOW_RESULT_H */

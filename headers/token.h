@@ -1,5 +1,5 @@
-#ifndef JCUNIT_TOKEN_H
-#define JCUNIT_TOKEN_H 1
+#ifndef TESTCALQUE_TOKEN_H
+#define TESTCALQUE_TOKEN_H 1
 
 #include <stdio.h>
 #include <stdbool.h>
@@ -76,4 +76,4 @@ struct source_position get_token_position(struct tokenizer_context * context, st
 bool is_token_directive_equals(struct token * token, const char * directive_name);
 bool is_token_punctuator(struct token * token, int ch);
 
-#endif /* JCUNIT_TOKEN_H */
+#endif /* TESTCALQUE_TOKEN_H */

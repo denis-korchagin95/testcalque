@@ -58,7 +58,7 @@ void fetch_sources(int argc, char * argv[], struct array * sources)
         }
         resolved_path = fs_resolve_path(arg);
         if (resolved_path == NULL) {
-            jcunit_fatal_error("Can't to resolve the path \"%s\"!", arg);
+            testcalque_fatal_error("Can't to resolve the path \"%s\"!", arg);
         }
         if (fs_is_dir(resolved_path)) {
             fs_read_dir(resolved_path, fetch_directory_sources, sources);
@@ -70,10 +70,10 @@ void fetch_sources(int argc, char * argv[], struct array * sources)
     if (sources->count == 0) {
         resolved_path = fs_resolve_path(default_tests_path);
         if (resolved_path == NULL) {
-            jcunit_fatal_error("There are no files provided or default tests path \"%s\" not found!", default_tests_path);
+            testcalque_fatal_error("There are no files provided or default tests path \"%s\" not found!", default_tests_path);
         }
         if (!fs_is_dir(resolved_path)) {
-            jcunit_fatal_error("Can't found the specified directory \"%s\"!", default_tests_path);
+            testcalque_fatal_error("Can't found the specified directory \"%s\"!", default_tests_path);
         }
         fs_read_dir(resolved_path, fetch_directory_sources, sources);
         resolved_path = NULL;
@@ -92,7 +92,7 @@ bool fetch_directory_sources(const char * name, const char * source_path, void *
 void fetch_one_source(const char * source_path, struct array * sources, unsigned int * flags)
 {
     if (!fs_is_file_exists(source_path)) {
-        jcunit_fatal_error("The file \"%s\" is not exists!", source_path);
+        testcalque_fatal_error("The file \"%s\" is not exists!", source_path);
     }
     unsigned int i = 0;
     while (i < sources->count && strcmp(((struct source *) sources->items[i])->filename, source_path) != 0) {
@@ -175,7 +175,7 @@ void run_suites(
             break;
     }
     if (test_mode_runner == NULL) {
-        jcunit_fatal_error("The unknown running mode '%u'!", application_context->run_mode);
+        testcalque_fatal_error("The unknown running mode '%u'!", application_context->run_mode);
     }
     struct test_iterator test_iterator;
     test_iterator_init_by_suites(

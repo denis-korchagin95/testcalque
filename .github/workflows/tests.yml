@@ -23,4 +23,4 @@ jobs:
         run: ./testers/smoke.sh
 
       - name: Run tests
-        run: ./bin/jcunit --no-cache ./tests
+        run: ./bin/testcalque --no-cache ./tests

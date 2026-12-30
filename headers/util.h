@@ -1,5 +1,5 @@
-#ifndef JCUNIT_UTIL_H
-#define JCUNIT_UTIL_H 1
+#ifndef TESTCALQUE_UTIL_H
+#define TESTCALQUE_UTIL_H 1
 
 #include <stddef.h>
 #include <stdbool.h>
@@ -15,4 +15,4 @@ bool parse_number(const char * source, unsigned int max, unsigned int * number);
 
 void cleanup(void);
 
-#endif /* JCUNIT_UTIL_H */
+#endif /* TESTCALQUE_UTIL_H */

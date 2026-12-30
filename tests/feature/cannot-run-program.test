@@ -26,7 +26,7 @@
 @@expectExitCode("127")
 @@endtest
 
-@whenRun("./bin/jcunit")
+@whenRun("./bin/testcalque")
 @expectExitCode("2")
 @expectOutput("stdout")
 .EEEE                                              (100%)

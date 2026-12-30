@@ -1,5 +1,5 @@
-#ifndef JCUNIT_CHILD_PROCESS_H
-#define JCUNIT_CHILD_PROCESS_H 1
+#ifndef TESTCALQUE_CHILD_PROCESS_H
+#define TESTCALQUE_CHILD_PROCESS_H 1
 
 #define ERROR_CODE_NONE             (0)
 #define ERROR_CODE_FILE_NOT_FOUND   (1)
@@ -35,4 +35,4 @@ int child_process_run(
     int * signal_number
 );
 
-#endif /* JCUNIT_CHILD_PROCESS_H */
+#endif /* TESTCALQUE_CHILD_PROCESS_H */

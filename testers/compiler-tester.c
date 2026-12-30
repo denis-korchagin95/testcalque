@@ -11,11 +11,11 @@
 int main(int argc, char * argv[])
 {
     if (argc <= 1) {
-        jcunit_fatal_error("No specified args!");
+        testcalque_fatal_error("No specified args!");
     }
 
     if (atexit(cleanup) != 0) {
-        jcunit_fatal_error("Can't register atexit handler!");
+        testcalque_fatal_error("Can't register atexit handler!");
     }
 
     memory_blob_pool_init_pools();

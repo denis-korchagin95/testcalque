@@ -29,18 +29,18 @@ int main(int argc, char * argv[])
     struct string * actual_str;
 
     if (argc <= 1) {
-        jcunit_fatal_error("No specified args!");
+        testcalque_fatal_error("No specified args!");
     }
 
     if (atexit(cleanup) != 0) {
-        jcunit_fatal_error("Can't register atexit handler!");
+        testcalque_fatal_error("Can't register atexit handler!");
     }
 
     memory_blob_pool_init_pools();
 
     file = fopen(argv[1], "r");
     if (file == NULL) {
-        jcunit_fatal_error("Can't open file: %s", argv[1]);
+        testcalque_fatal_error("Can't open file: %s", argv[1]);
     }
 
     bytes_read = fread(input_buffer, 1, MAX_INPUT_SIZE - 1, file);
@@ -49,7 +49,7 @@ int main(int argc, char * argv[])
 
     separator = strstr(input_buffer, "\n---\n");
     if (separator == NULL) {
-        jcunit_fatal_error("Missing '---' separator in input file!");
+        testcalque_fatal_error("Missing '---' separator in input file!");
     }
 
     expected_start = input_buffer;

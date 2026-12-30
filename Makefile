@@ -20,7 +20,7 @@ endif
 
 TESTERS=tokenizer-tester tokenizer-special-mode-tester parser-tester compiler-tester diff-tester allocator-tester
 
-PROGRAM=jcunit
+PROGRAM=testcalque
 
 SAMPLE_FILE=./examples/base.test
 

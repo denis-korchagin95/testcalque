@@ -7,13 +7,13 @@
 @@@@test()
 @@@@endtest()
 
-@@whenRun("./bin/jcunit")
+@@whenRun("./bin/testcalque")
 @@expectOutput("stderr")
 {{any}}:2: There is no any requirement provided for test!
 
 @@endtest
 
-@whenRun("./bin/jcunit", args="--no-summary")
+@whenRun("./bin/testcalque", args="--no-summary")
 @expectOutput("stdout")
 .                                                  (100%)
 
@@ -31,7 +31,7 @@ Passed: 1, Skipped: 0, Errors: 0, Failed: 0, Incomplete: 0
 @@expectOutput("stdout")
 @@endtest
 
-@whenRun("./bin/jcunit", args="--no-summary")
+@whenRun("./bin/testcalque", args="--no-summary")
 @expectExitCode("2")
 @expectOutput("stdout")
 E                                                  (100%)
@@ -55,13 +55,13 @@ Passed: 0, Skipped: 0, Errors: 1, Failed: 0, Incomplete: 0
 @@@@test()
 @@@@endtest()
 
-@@whenRun("./bin/jcunit")
+@@whenRun("./bin/testcalque")
 @@expectOutput("stderr")
 {{any}}:2: There is no any requirement provided for test!
 
 @@endtest
 
-@whenRun("./bin/jcunit", args="--run-mode=detail --no-summary")
+@whenRun("./bin/testcalque", args="--run-mode=detail --no-summary")
 @expectOutput("stdout")
 Test Suite: some-test.test
           PASS A passed test
@@ -77,10 +77,10 @@ Test Suite: some-test.test
 @@given("file")
 
 @@@@test("Some test")
-@@@@whenRun("./bin/jcunit")
+@@@@whenRun("./bin/testcalque")
 @@@@endtest()
 
-@@whenRun("./bin/jcunit")
+@@whenRun("./bin/testcalque")
 @@endtest
 
 @@test("A passed test")
@@ -89,13 +89,13 @@ Test Suite: some-test.test
 @@@@test()
 @@@@endtest()
 
-@@whenRun("./bin/jcunit")
+@@whenRun("./bin/testcalque")
 @@expectOutput("stderr")
 {{any}}:2: There is no any requirement provided for test!
 
 @@endtest
 
-@whenRun("./bin/jcunit", args="--run-mode=detail --no-summary")
+@whenRun("./bin/testcalque", args="--run-mode=detail --no-summary")
 @expectExitCode("2")
 @expectOutput("stdout")
 Test Suite: some-test.test

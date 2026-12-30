@@ -98,7 +98,7 @@ the file: tests/fixtures/file with spaces.txt
 @@expectOutput("stdout")
 @@endtest
 
-@whenRun("./bin/jcunit", args="--no-cache")
+@whenRun("./bin/testcalque", args="--no-cache")
 @expectOutput("stderr")
 {{any}}/broken.test:2: An unterminated quote in the args of the 'whenRun' requirement!
 

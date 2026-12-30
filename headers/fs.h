@@ -1,5 +1,5 @@
-#ifndef JCUNIT_FS_H
-#define JCUNIT_FS_H 1
+#ifndef TESTCALQUE_FS_H
+#define TESTCALQUE_FS_H 1
 
 #include <stdbool.h>
 #include <stdint.h>
@@ -22,4 +22,4 @@ void fs_read_dir(const char * path, fs_read_dir_func * read_dir_func, void * con
 const char * fs_resolve_path(const char * path);
 const char * fs_find_program(const char * name);
 
-#endif /* JCUNIT_FS_H */
+#endif /* TESTCALQUE_FS_H */

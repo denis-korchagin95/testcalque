@@ -1,5 +1,5 @@
-#ifndef JCUNIT_RUNNER_H
-#define JCUNIT_RUNNER_H 1
+#ifndef TESTCALQUE_RUNNER_H
+#define TESTCALQUE_RUNNER_H 1
 
 #include <stdbool.h>
 
@@ -69,4 +69,4 @@ void add_test_result_to_test_suite_result(
 
 typedef struct abstract_test_result * test_runner_func(struct abstract_test * test);
 
-#endif /* JCUNIT_RUNNER_H */
+#endif /* TESTCALQUE_RUNNER_H */

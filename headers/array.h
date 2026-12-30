@@ -1,5 +1,5 @@
-#ifndef JCUNIT_ARRAY_H
-#define JCUNIT_ARRAY_H 1
+#ifndef TESTCALQUE_ARRAY_H
+#define TESTCALQUE_ARRAY_H 1
 
 struct array
 {
@@ -10,4 +10,4 @@ struct array
 
 void array_append(struct array * array, void * item);
 
-#endif /* JCUNIT_ARRAY_H */
+#endif /* TESTCALQUE_ARRAY_H */

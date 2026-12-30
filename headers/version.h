@@ -1,6 +1,6 @@
-#ifndef JCUNIT_VERSION_H
-#define JCUNIT_VERSION_H 1
+#ifndef TESTCALQUE_VERSION_H
+#define TESTCALQUE_VERSION_H 1
 
-extern const char * JCUNIT_VERSION;
+extern const char * TESTCALQUE_VERSION;
 
-#endif /* JCUNIT_VERSION_H */
+#endif /* TESTCALQUE_VERSION_H */

@@ -1,11 +1,11 @@
 #!/bin/sh
-jcunit="$(pwd)/bin/jcunit"
+testcalque="$(pwd)/bin/testcalque"
 dir=$(mktemp -d) || exit 1
 trap 'rm -rf "${dir:?}"' EXIT
 cd "$dir" || exit 1
 
 print_result() {
-    echo "$1: $("$jcunit" --no-cache --run-mode=detail --no-summary some.test | grep -E '^\+(local|from PATH)$|^The ' | sed 's/^+//')"
+    echo "$1: $("$testcalque" --no-cache --run-mode=detail --no-summary some.test | grep -E '^\+(local|from PATH)$|^The ' | sed 's/^+//')"
 }
 
 make_program() {
@@ -32,7 +32,7 @@ PATH="$original_path:$dir/bin"
 print_result "last in PATH"
 PATH="$original_path"
 print_result "not in PATH"
-jcunit_path=$jcunit
-jcunit=run_without_path
-run_without_path() { /usr/bin/env -u PATH "$jcunit_path" "$@"; }
+testcalque_path=$testcalque
+testcalque=run_without_path
+run_without_path() { /usr/bin/env -u PATH "$testcalque_path" "$@"; }
 print_result "no PATH"

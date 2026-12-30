@@ -1,5 +1,5 @@
-#ifndef JCUNIT_DIFF_H
-#define JCUNIT_DIFF_H 1
+#ifndef TESTCALQUE_DIFF_H
+#define TESTCALQUE_DIFF_H 1
 
 #include <stdio.h>
 
@@ -9,4 +9,4 @@ extern int diff_use_colors;
 
 void print_diff(FILE * output, struct string * expected, struct string * actual);
 
-#endif /* JCUNIT_DIFF_H */
+#endif /* TESTCALQUE_DIFF_H */

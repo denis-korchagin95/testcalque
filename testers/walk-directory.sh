@@ -1,5 +1,5 @@
 #!/bin/sh
-jcunit="$(pwd)/bin/jcunit"
+testcalque="$(pwd)/bin/testcalque"
 dir=$(mktemp -d) || exit 1
 trap 'rm -rf "${dir:?}"' EXIT
 cd "$dir" || exit 1
@@ -24,4 +24,4 @@ ln -s a-dir tests/same-dir
 ln -s .. tests/a-dir/loop
 ln -s missing tests/dangling.test
 
-"$jcunit" --no-cache --run-mode=detail --no-summary tests
+"$testcalque" --no-cache --run-mode=detail --no-summary tests

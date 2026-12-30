@@ -1,5 +1,5 @@
-#ifndef JCUNIT_PRINT_H
-#define JCUNIT_PRINT_H 1
+#ifndef TESTCALQUE_PRINT_H
+#define TESTCALQUE_PRINT_H 1
 
 #include <stdio.h>
 
@@ -10,4 +10,4 @@ void print_token(struct token * token, FILE * output);
 void print_ast_test(struct ast_test * test, FILE * output);
 void print_ast_requirement(struct ast_requirement * requirement, FILE * output);
 
-#endif /* JCUNIT_PRINT_H */
+#endif /* TESTCALQUE_PRINT_H */

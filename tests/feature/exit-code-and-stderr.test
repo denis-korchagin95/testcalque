@@ -3,7 +3,7 @@
 
 @@test()
 
-@whenRun("./bin/jcunit")
+@whenRun("./bin/testcalque")
 @expectOutput("stderr")
 {{any}}:2: An unterminated test!
 
@@ -17,13 +17,13 @@
 
 @@@@test()
 
-@@whenRun("./bin/jcunit")
+@@whenRun("./bin/testcalque")
 @@expectOutput("stdout")
 No sources found!
 
 @@endtest
 
-@whenRun("./bin/jcunit")
+@whenRun("./bin/testcalque")
 @expectExitCode("2")
 @expectOutput("stdout")
 F                                                  (100%)
@@ -55,13 +55,13 @@ Passed: 0, Skipped: 0, Errors: 0, Failed: 1, Incomplete: 0
 @@@@test()
 @@@@endtest()
 
-@@whenRun("./bin/jcunit")
+@@whenRun("./bin/testcalque")
 @@expectOutput("stderr")
 {{any}}:2: There is no any requirement provided for test!
 
 @@endtest
 
-@whenRun("./bin/jcunit")
+@whenRun("./bin/testcalque")
 @expectOutput("stdout")
 .                                                  (100%)
 
@@ -79,13 +79,13 @@ Passed: 1, Skipped: 0, Errors: 0, Failed: 0, Incomplete: 0
 
 @@@@test()
 
-@@whenRun("./bin/jcunit")
+@@whenRun("./bin/testcalque")
 @@expectOutput("stdout")
 No sources found!
 
 @@endtest
 
-@whenRun("./bin/jcunit", args="--run-mode=detail")
+@whenRun("./bin/testcalque", args="--run-mode=detail")
 @expectExitCode("2")
 @expectOutput("stdout")
 Test Suite: some-test.test

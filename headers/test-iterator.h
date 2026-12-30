@@ -1,5 +1,5 @@
-#ifndef JCUNIT_TEST_ITERATOR_H
-#define JCUNIT_TEST_ITERATOR_H 1
+#ifndef TESTCALQUE_TEST_ITERATOR_H
+#define TESTCALQUE_TEST_ITERATOR_H 1
 
 #include "compiler.h"
 
@@ -39,4 +39,4 @@ struct abstract_test_result * test_iterator_visit(
 
 unsigned int get_total_tests_count(struct test_suite ** suites, unsigned int suites_count);
 
-#endif /* JCUNIT_TEST_ITERATOR_H */
+#endif /* TESTCALQUE_TEST_ITERATOR_H */

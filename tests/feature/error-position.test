@@ -14,7 +14,7 @@ third line
 @@expectOutput("stdot")
 @@endtest
 
-@whenRun("./bin/jcunit")
+@whenRun("./bin/testcalque")
 @expectOutput("stderr")
 {{any}}/broken.test:12: The unknown stream name "stdot" for 'expectOutput' requirement!
 
@@ -34,7 +34,7 @@ third line
 @@whenRun("/bin/echo")
 @@expectOutput("stdout")
 some text
-@whenRun("./bin/jcunit")
+@whenRun("./bin/testcalque")
 @expectOutput("stderr")
 {{any}}/broken.test:9: An unterminated test!
 
@@ -51,7 +51,7 @@ third line
 @@endtest
 some text
 
-@whenRun("./bin/jcunit")
+@whenRun("./bin/testcalque")
 @expectOutput("stderr")
 {{any}}/broken.test:8: Expected a directive!
 

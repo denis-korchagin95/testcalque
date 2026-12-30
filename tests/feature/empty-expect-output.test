@@ -19,7 +19,7 @@
 @@expectOutput("stdout")
 @@endtest
 
-@whenRun("./bin/jcunit")
+@whenRun("./bin/testcalque")
 @expectExitCode("2")
 @expectOutput("stdout")
 FFF                                                (100%)

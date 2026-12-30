@@ -9,4 +9,4 @@ while [ "$i" -lt "$1" ]; do
 done
 
 # the directory is passed twice to check that the repeated files are ignored
-./bin/jcunit --no-cache "$dir" "$dir" | tail -n 1
+./bin/testcalque --no-cache "$dir" "$dir" | tail -n 1

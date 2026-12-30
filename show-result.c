@@ -31,7 +31,7 @@ void show_test_result_in_detail_mode(struct abstract_test_result * test_result, 
     const char * test_status = stringify_test_status(test_result, false);
 
     if (test_status == NULL) {
-        jcunit_fatal_error("Can't resolve the status of test result!");
+        testcalque_fatal_error("Can't resolve the status of test result!");
     }
 
     fprintf(output, "    %10s %s\n", test_status, test_result->name->value);
@@ -67,7 +67,7 @@ void show_test_result_in_passthrough_mode(struct abstract_test_result * test_res
     const char * test_status = stringify_test_status(test_result, true);
 
     if (test_status == NULL) {
-        jcunit_fatal_error("Can't resolve the status of test result!");
+        testcalque_fatal_error("Can't resolve the status of test result!");
     }
 
     fprintf(output, "%s", test_status);
@@ -165,7 +165,7 @@ void show_error_test_result(FILE * output, struct abstract_test_result * test_re
 {
     struct program_runner_test_result * prt;
     if (test_result->kind != TEST_RESULT_KIND_PROGRAM_RUNNER) {
-        jcunit_fatal_error("An unknown test result!");
+        testcalque_fatal_error("An unknown test result!");
     }
     prt = (struct program_runner_test_result *)test_result;
     fprintf(
@@ -183,7 +183,7 @@ void show_failure_test_result(FILE * output, struct abstract_test_result * test_
 {
     struct program_runner_test_result * prt;
     if (test_result->kind != TEST_RESULT_KIND_PROGRAM_RUNNER) {
-        jcunit_fatal_error("An unknown test result!");
+        testcalque_fatal_error("An unknown test result!");
     }
     prt = (struct program_runner_test_result *)test_result;
     fprintf(

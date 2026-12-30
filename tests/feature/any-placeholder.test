@@ -9,7 +9,7 @@ hello
 file: {{any}} done
 @@endtest
 
-@whenRun("./bin/jcunit")
+@whenRun("./bin/testcalque")
 @expectOutput("stdout")
 .                                                  (100%)
 
@@ -30,7 +30,7 @@ hello
 {{any}}: {{any}} done
 @@endtest
 
-@whenRun("./bin/jcunit")
+@whenRun("./bin/testcalque")
 @expectOutput("stdout")
 .                                                  (100%)
 
@@ -51,7 +51,7 @@ hello
 WRONG: {{any}} WRONG
 @@endtest
 
-@whenRun("./bin/jcunit")
+@whenRun("./bin/testcalque")
 @expectExitCode("2")
 @expectOutput("stdout")
 F                                                  (100%)
@@ -94,7 +94,7 @@ abc{{any}}bc
 
 @@endtest
 
-@whenRun("./bin/jcunit")
+@whenRun("./bin/testcalque")
 @expectExitCode("2")
 @expectOutput("stdout")
 FF                                                 (100%)

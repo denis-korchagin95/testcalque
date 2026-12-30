@@ -1,2 +1,2 @@
 #!/bin/sh
-./bin/jcunit --no-cache "$1" | tail -n 1
+./bin/testcalque --no-cache "$1" | tail -n 1

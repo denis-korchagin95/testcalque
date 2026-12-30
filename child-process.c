@@ -60,24 +60,24 @@ int child_process_run(
 
     if (stdin_input != NULL) {
         if (pipe(pipes[PIPE_STDIN]) < 0) {
-            jcunit_fatal_error("Cannot create stdin pipe: \"%s\"!", strerror(errno));
+            testcalque_fatal_error("Cannot create stdin pipe: \"%s\"!", strerror(errno));
         }
     } else {
-        /* otherwise the program would read the stdin of jcunit and could wait for the user */
+        /* otherwise the program would read the stdin of testcalque and could wait for the user */
         pipes[PIPE_STDIN][PIPE_INPUT_FD] = open("/dev/null", O_RDONLY);
         if (pipes[PIPE_STDIN][PIPE_INPUT_FD] < 0) {
-            jcunit_fatal_error("Cannot open /dev/null: \"%s\"!", strerror(errno));
+            testcalque_fatal_error("Cannot open /dev/null: \"%s\"!", strerror(errno));
         }
     }
     if (pipe(pipes[PIPE_STDOUT]) < 0) {
-        jcunit_fatal_error("Cannot create stdout pipe: \"%s\"!", strerror(errno));
+        testcalque_fatal_error("Cannot create stdout pipe: \"%s\"!", strerror(errno));
     }
     if (pipe(pipes[PIPE_STDERR]) < 0) {
-        jcunit_fatal_error("Cannot create stderr pipe: \"%s\"!", strerror(errno));
+        testcalque_fatal_error("Cannot create stderr pipe: \"%s\"!", strerror(errno));
     }
     /* a successful execv closes this pipe, so the parent reads something from it only on an error */
     if (pipe(exec_error_pipe) < 0 || fcntl(exec_error_pipe[PIPE_OUTPUT_FD], F_SETFD, FD_CLOEXEC) < 0) {
-        jcunit_fatal_error("Cannot create pipe for execv errors: \"%s\"!", strerror(errno));
+        testcalque_fatal_error("Cannot create pipe for execv errors: \"%s\"!", strerror(errno));
     }
 
     /* the program may exit without reading its stdin */
@@ -88,7 +88,7 @@ int child_process_run(
     pid = fork();
 
     if(pid < 0) {
-        jcunit_fatal_error("Cannot fork the child process: \"%s\"!", strerror(errno));
+        testcalque_fatal_error("Cannot fork the child process: \"%s\"!", strerror(errno));
     }
 
     if (pid == 0) {
@@ -116,7 +116,7 @@ int child_process_run(
         exec_error = errno;
         (void) !write(exec_error_pipe[PIPE_OUTPUT_FD], &exec_error, sizeof(exec_error));
 
-        /* exit would print the buffered output of jcunit */
+        /* exit would print the buffered output of testcalque */
         _exit(127);
     }
 
@@ -238,7 +238,7 @@ bool exchange_data(
         int stdin_fd = pipes[PIPE_STDIN][PIPE_OUTPUT_FD];
         if (stdin_input->data != NULL && stdin_input->len > 0) {
             if (fcntl(stdin_fd, F_SETFL, O_NONBLOCK) < 0) {
-                jcunit_fatal_error("Cannot set up the stdin pipe: \"%s\"!", strerror(errno));
+                testcalque_fatal_error("Cannot set up the stdin pipe: \"%s\"!", strerror(errno));
             }
             fds[PIPE_STDIN].fd = stdin_fd;
         } else {
@@ -266,7 +266,7 @@ bool exchange_data(
             if (errno == EINTR) {
                 continue;
             }
-            jcunit_fatal_error("Cannot exchange data with the child process: \"%s\"!", strerror(errno));
+            testcalque_fatal_error("Cannot exchange data with the child process: \"%s\"!", strerror(errno));
         }
         for (i = 0; i < PIPE_COUNT; ++i) {
             bool can_continue = false;

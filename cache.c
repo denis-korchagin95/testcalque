@@ -540,7 +540,7 @@ void cache_save(struct cache_store * store, const char * path)
 
     if (!store->is_changed) return;
 
-    /* other jcunit processes may read the cache file at the same time, so it's replaced at once */
+    /* other testcalque processes may read the cache file at the same time, so it's replaced at once */
     temporary_path = cache_alloc(temporary_path_size);
     snprintf(temporary_path, temporary_path_size, "%s.%ld", path, (long) getpid());
 

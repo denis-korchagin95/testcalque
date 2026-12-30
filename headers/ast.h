@@ -1,5 +1,5 @@
-#ifndef JCUNIT_AST_H
-#define JCUNIT_AST_H 1
+#ifndef TESTCALQUE_AST_H
+#define TESTCALQUE_AST_H 1
 
 #include "array.h"
 #include "string.h"
@@ -30,4 +30,4 @@ struct ast_requirement
 struct ast_test * make_ast_test(void);
 struct ast_requirement * make_ast_requirement(void);
 
-#endif /* JCUNIT_AST_H */
+#endif /* TESTCALQUE_AST_H */

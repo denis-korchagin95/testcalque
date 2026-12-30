@@ -35,7 +35,7 @@ x
 {{any}}
 @@endtest
 
-@whenRun("./bin/jcunit")
+@whenRun("./bin/testcalque")
 @expectExitCode("2")
 @expectOutput("stdout")
 FFFFF                                              (100%)

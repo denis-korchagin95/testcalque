@@ -1,15 +1,15 @@
-#ifndef JCUNIT_CACHE_H
-#define JCUNIT_CACHE_H 1
+#ifndef TESTCALQUE_CACHE_H
+#define TESTCALQUE_CACHE_H 1
 
 #include <stdbool.h>
 #include <stdint.h>
 #include <time.h>
 #include <sys/types.h>
 
-#define CACHE_MAGIC "JCUNIT\0"
+#define CACHE_MAGIC "TCALQUE"
 #define CACHE_MAGIC_SIZE 8
 #define CACHE_VERSION 17
-#define CACHE_FILENAME ".jcunit_cache"
+#define CACHE_FILENAME ".testcalque_cache"
 
 struct test_suite;
 struct source;
@@ -46,4 +46,4 @@ struct test_suite * cache_lookup(struct cache_store * store, struct source * sou
 void cache_update(struct cache_store * store, struct source * source, struct test_suite * suite);
 void cache_save(struct cache_store * store, const char * path);
 
-#endif /* JCUNIT_CACHE_H */
+#endif /* TESTCALQUE_CACHE_H */

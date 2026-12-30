@@ -11,7 +11,7 @@
 @@expectOutput("stdout")
 @@endtest
 
-@whenRun("./bin/jcunit", args="--timeout=1")
+@whenRun("./bin/testcalque", args="--timeout=1")
 @expectExitCode("2")
 @expectOutput("stdout")
 E.                                                 (100%)
@@ -37,7 +37,7 @@ started
 
 @@endtest
 
-@whenRun("./bin/jcunit", args="--timeout=30")
+@whenRun("./bin/testcalque", args="--timeout=30")
 @expectExitCode("2")
 @expectOutput("stdout")
 E                                                  (100%)

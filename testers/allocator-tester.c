@@ -26,7 +26,7 @@ static void check_allocation(const char * name, size_t size)
 int main(void)
 {
     if (atexit(cleanup) != 0) {
-        jcunit_fatal_error("Can't register atexit handler!");
+        testcalque_fatal_error("Can't register atexit handler!");
     }
 
     memory_blob_pool_init_pools();

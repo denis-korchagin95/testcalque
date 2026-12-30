@@ -1,5 +1,5 @@
-#ifndef JCUNIT_MATCH_H
-#define JCUNIT_MATCH_H 1
+#ifndef TESTCALQUE_MATCH_H
+#define TESTCALQUE_MATCH_H 1
 
 /*
  * Pattern matching with {{any}} placeholder support.
@@ -11,4 +11,4 @@ int pattern_match(const char * pattern, unsigned int pattern_len,
 
 int pattern_ends_with_any(const char * pattern, unsigned int pattern_len);
 
-#endif /* JCUNIT_MATCH_H */
+#endif /* TESTCALQUE_MATCH_H */

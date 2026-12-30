@@ -21,7 +21,7 @@
 
 
 #define MAX_PROCESS_OUTPUT_BUFFER_LEN (MAX_PROGRAM_OUTPUT_MIB * 1024 * 1024)
-#define GIVEN_DIRECTORY_TEMPLATE "/tmp/jcunit_gd_XXXXXXXXXXXX"
+#define GIVEN_DIRECTORY_TEMPLATE "/tmp/testcalque_gd_XXXXXXXXXXXX"
 #define FILE_PLACEHOLDER "{{file}}"
 #define FILE_PLACEHOLDER_LEN 8
 
@@ -54,7 +54,7 @@ static struct abstract_test_result * program_runner_test_runner(struct abstract_
 
 unsigned int default_timeout = DEFAULT_TEST_TIMEOUT;
 
-static char jcunit_given_file_template[] = "/tmp/jcunit_gf_XXXXXXXXXXXX";
+static char testcalque_given_file_template[] = "/tmp/testcalque_gf_XXXXXXXXXXXX";
 static char stdout_output_buffer[MAX_PROCESS_OUTPUT_BUFFER_LEN];
 static char stderr_output_buffer[MAX_PROCESS_OUTPUT_BUFFER_LEN];
 static char given_directory[sizeof(GIVEN_DIRECTORY_TEMPLATE)];
@@ -73,7 +73,7 @@ struct abstract_test_result * test_run(struct abstract_test * test)
     {
         test_runner_func * runner = resolve_test_runner(test);
         if (runner == NULL) {
-            jcunit_fatal_error("There is no any runner to run the test \"%s\"!", test->name->value);
+            testcalque_fatal_error("There is no any runner to run the test \"%s\"!", test->name->value);
         }
         return runner(test);
     }
@@ -98,7 +98,7 @@ void make_given_file(const struct string * filename, const struct string * conte
 {
     FILE * file = fopen(filename->value, "w");
     if (file == NULL) {
-        jcunit_fatal_error("Can't open the file: %s!\n", strerror(errno));
+        testcalque_fatal_error("Can't open the file: %s!\n", strerror(errno));
     }
     if (content != NULL) {
         fill_file_from_string(file, content);
@@ -111,16 +111,16 @@ void resolve_given_filename(struct program_runner_test * test, struct program_ru
     if (test->given_filename != NULL) {
         strcpy(given_directory, GIVEN_DIRECTORY_TEMPLATE);
         if (mkdtemp(given_directory) == NULL) {
-            jcunit_fatal_error("Cannot create temporary directory: \"%s\"!", strerror(errno));
+            testcalque_fatal_error("Cannot create temporary directory: \"%s\"!", strerror(errno));
         }
         stop_handler_set_given_directory(given_directory);
         snprintf(given_filename, sizeof(given_filename), "%s/%s", given_directory, test->given_filename->value);
     } else {
-        strncpy(given_filename, (const char *)jcunit_given_file_template, MAX_TEST_GIVEN_FILENAME_LEN);
+        strncpy(given_filename, (const char *)testcalque_given_file_template, MAX_TEST_GIVEN_FILENAME_LEN);
         {
             int fd = mkstemp(given_filename);
             if (fd < 0) {
-                jcunit_fatal_error("Cannot create temporary file: \"%s\"!", strerror(errno));
+                testcalque_fatal_error("Cannot create temporary file: \"%s\"!", strerror(errno));
             }
             close(fd);
         }
@@ -296,7 +296,7 @@ void add_test_result_to_test_suite_result(
             ++tests_results->skipped_count;
             break;
         default:
-            jcunit_fatal_error("The unknown status %d of test result!", test_result->status);
+            testcalque_fatal_error("The unknown status %d of test result!", test_result->status);
     }
 }
 

@@ -7,13 +7,13 @@
 @@@@test()
 @@@@endtest()
 
-@@whenRun("./bin/jcunit")
+@@whenRun("./bin/testcalque")
 @@expectOutput("stderr")
 {{any}}:2: There is no any requirement provided for test!
 
 @@endtest
 
-@whenRun("./bin/jcunit", args="--no-cache")
+@whenRun("./bin/testcalque", args="--no-cache")
 @expectOutput("stdout")
 .                                                  (100%)
 
@@ -32,13 +32,13 @@ Passed: 1, Skipped: 0, Errors: 0, Failed: 0, Incomplete: 0
 @@@@test()
 @@@@endtest()
 
-@@whenRun("./bin/jcunit")
+@@whenRun("./bin/testcalque")
 @@expectOutput("stderr")
 {{any}}:2: There is no any requirement provided for test!
 
 @@endtest
 
-@whenRun("./bin/jcunit", args="--clear-cache")
+@whenRun("./bin/testcalque", args="--clear-cache")
 @expectOutput("stdout")
 .                                                  (100%)
 
@@ -57,7 +57,7 @@ Passed: 1, Skipped: 0, Errors: 0, Failed: 0, Incomplete: 0
 @@@@test()
 @@@@endtest()
 
-@@whenRun("./bin/jcunit")
+@@whenRun("./bin/testcalque")
 @@expectOutput("stderr")
 {{any}}:2: There is no any requirement provided for test!
 
@@ -69,7 +69,7 @@ Passed: 1, Skipped: 0, Errors: 0, Failed: 0, Incomplete: 0
 @@expectOutput("stdout")
 @@endtest
 
-@whenRun("./bin/jcunit", args="--no-cache")
+@whenRun("./bin/testcalque", args="--no-cache")
 @expectExitCode("2")
 @expectOutput("stdout")
 .E                                                 (100%)
@@ -110,7 +110,7 @@ Test Suite: suite.test
 
 @@endtest
 
-@whenRun("./bin/jcunit", args="--no-cache")
+@whenRun("./bin/testcalque", args="--no-cache")
 @expectOutput("stdout")
 S                                                  (100%)
 

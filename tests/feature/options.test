@@ -1,5 +1,5 @@
 @test("It should show an error on extra characters after '--version'")
-@whenRun("./bin/jcunit", args="--version=false tests/fixtures/empty-stdin-inner.test")
+@whenRun("./bin/testcalque", args="--version=false tests/fixtures/empty-stdin-inner.test")
 @expectExitCode("1")
 @expectOutput("stdout")
 @expectOutput("stderr")
@@ -8,7 +8,7 @@ The unknown option: --version=false!
 @endtest
 
 @test("It should show an error on extra characters after '--help'")
-@whenRun("./bin/jcunit", args="--help=false tests/fixtures/empty-stdin-inner.test")
+@whenRun("./bin/testcalque", args="--help=false tests/fixtures/empty-stdin-inner.test")
 @expectExitCode("1")
 @expectOutput("stdout")
 @expectOutput("stderr")
@@ -17,7 +17,7 @@ The unknown option: --help=false!
 @endtest
 
 @test("It should show an error on extra characters after '--colors'")
-@whenRun("./bin/jcunit", args="--colors=false tests/fixtures/empty-stdin-inner.test")
+@whenRun("./bin/testcalque", args="--colors=false tests/fixtures/empty-stdin-inner.test")
 @expectExitCode("1")
 @expectOutput("stdout")
 @expectOutput("stderr")
@@ -26,7 +26,7 @@ The unknown option: --colors=false!
 @endtest
 
 @test("It should show an error on extra characters after '--no-cache'")
-@whenRun("./bin/jcunit", args="--no-cache=false tests/fixtures/empty-stdin-inner.test")
+@whenRun("./bin/testcalque", args="--no-cache=false tests/fixtures/empty-stdin-inner.test")
 @expectExitCode("1")
 @expectOutput("stdout")
 @expectOutput("stderr")
@@ -35,7 +35,7 @@ The unknown option: --no-cache=false!
 @endtest
 
 @test("It should show an error on extra characters after '--clear-cache'")
-@whenRun("./bin/jcunit", args="--clear-cache=false tests/fixtures/empty-stdin-inner.test")
+@whenRun("./bin/testcalque", args="--clear-cache=false tests/fixtures/empty-stdin-inner.test")
 @expectExitCode("1")
 @expectOutput("stdout")
 @expectOutput("stderr")
@@ -44,7 +44,7 @@ The unknown option: --clear-cache=false!
 @endtest
 
 @test("It should show an error on extra characters after '--no-summary'")
-@whenRun("./bin/jcunit", args="--no-summary=false tests/fixtures/empty-stdin-inner.test")
+@whenRun("./bin/testcalque", args="--no-summary=false tests/fixtures/empty-stdin-inner.test")
 @expectExitCode("1")
 @expectOutput("stdout")
 @expectOutput("stderr")
@@ -53,7 +53,7 @@ The unknown option: --no-summary=false!
 @endtest
 
 @test("It should accept all options without extra characters")
-@whenRun("./bin/jcunit", args="--run-mode=detail --colors --no-cache --clear-cache --no-summary --timeout=10 tests/fixtures/empty-stdin-inner.test")
+@whenRun("./bin/testcalque", args="--run-mode=detail --colors --no-cache --clear-cache --no-summary --timeout=10 tests/fixtures/empty-stdin-inner.test")
 @expectOutput("stdout")
 Test Suite: empty-stdin-inner.test
           PASS Without given
@@ -64,7 +64,7 @@ Test Suite: empty-stdin-inner.test
 @endtest
 
 @test("It should show an error on a not numeric timeout")
-@whenRun("./bin/jcunit", args="--timeout=abc tests/fixtures/empty-stdin-inner.test")
+@whenRun("./bin/testcalque", args="--timeout=abc tests/fixtures/empty-stdin-inner.test")
 @expectExitCode("1")
 @expectOutput("stderr")
 The timeout must be a number of seconds from 0 to 86400!
@@ -72,7 +72,7 @@ The timeout must be a number of seconds from 0 to 86400!
 @endtest
 
 @test("It should show an error on an empty timeout")
-@whenRun("./bin/jcunit", args="--timeout= tests/fixtures/empty-stdin-inner.test")
+@whenRun("./bin/testcalque", args="--timeout= tests/fixtures/empty-stdin-inner.test")
 @expectExitCode("1")
 @expectOutput("stderr")
 The timeout must be a number of seconds from 0 to 86400!
@@ -80,7 +80,7 @@ The timeout must be a number of seconds from 0 to 86400!
 @endtest
 
 @test("It should show an error on a too big timeout")
-@whenRun("./bin/jcunit", args="--timeout=86401 tests/fixtures/empty-stdin-inner.test")
+@whenRun("./bin/testcalque", args="--timeout=86401 tests/fixtures/empty-stdin-inner.test")
 @expectExitCode("1")
 @expectOutput("stderr")
 The timeout must be a number of seconds from 0 to 86400!

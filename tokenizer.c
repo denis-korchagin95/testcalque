@@ -54,10 +54,10 @@ struct token * get_one_string(struct tokenizer_context * context, int ch)
     unsigned int len = 0;
     while (len < MAX_STRING_LEN && ch != '"') {
         if (ch == EOF) {
-            jcunit_source_error(get_current_position(context), "Unterminated string!");
+            testcalque_source_error(get_current_position(context), "Unterminated string!");
         }
         if (ch == '\n') {
-            jcunit_source_error(get_current_position(context), "Newline inside the string!");
+            testcalque_source_error(get_current_position(context), "Newline inside the string!");
         }
         if (ch == '\\') {
             int next = get_one_char(context);
@@ -72,7 +72,7 @@ struct token * get_one_string(struct tokenizer_context * context, int ch)
         ch = get_one_char(context);
     }
     if (len >= MAX_STRING_LEN) {
-        jcunit_source_error(get_current_position(context), "Too long string!");
+        testcalque_source_error(get_current_position(context), "Too long string!");
     }
     struct token * token = make_token(context, TOKEN_KIND_STRING);
     token->content.string = make_string(buffer, len);
@@ -91,7 +91,7 @@ void init_tokenizer_context(struct tokenizer_context * context, const char * fil
     context->source = fopen(filename, "r");
 
     if (context->source == NULL) {
-        jcunit_fatal_error("Can't read file \"%s\": %s", filename, strerror(errno));
+        testcalque_fatal_error("Can't read file \"%s\": %s", filename, strerror(errno));
     }
 }
 
@@ -118,7 +118,7 @@ void unget_one_char(struct tokenizer_context * context, int ch)
 {
     assert(context->char_buffer_pos < MAX_CHAR_BUFFER_SIZE);
     if (context->char_buffer_pos >= MAX_CHAR_BUFFER_SIZE) {
-        jcunit_fatal_error("The char buffer is overflow!");
+        testcalque_fatal_error("The char buffer is overflow!");
     }
     if (ch == '\n') {
         --context->line;
@@ -146,7 +146,7 @@ struct token * get_one_name(struct tokenizer_context * context, int ch, int toke
         *w++ = (char)ch;
         ++len;
         if (len >= MAX_NAME_LEN) {
-            jcunit_source_error(get_current_position(context), "Too long name '%.*s' exceed %d characters!", len, buffer, MAX_NAME_LEN);
+            testcalque_source_error(get_current_position(context), "Too long name '%.*s' exceed %d characters!", len, buffer, MAX_NAME_LEN);
         }
         ch = get_one_char(context);
         if (!is_name_char(ch)) {
@@ -225,7 +225,7 @@ void unget_one_token(struct tokenizer_context * context, struct token * token)
 {
     assert(token != NULL);
     if (context->token_buffer_pos >= MAX_TOKEN_BUFFER_SIZE) {
-        jcunit_fatal_error("The token buffer is overflow!");
+        testcalque_fatal_error("The token buffer is overflow!");
     }
     if (!is_token_eof(token))
         context->token_buffer[context->token_buffer_pos++] = token;

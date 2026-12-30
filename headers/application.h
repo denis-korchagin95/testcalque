@@ -1,5 +1,5 @@
-#ifndef JCUNIT_APPLICATION_H
-#define JCUNIT_APPLICATION_H 1
+#ifndef TESTCALQUE_APPLICATION_H
+#define TESTCALQUE_APPLICATION_H 1
 
 #include <stdio.h>
 
@@ -51,4 +51,4 @@ void run_suites(
     FILE * output
 );
 
-#endif /* JCUNIT_APPLICATION_H */
+#endif /* TESTCALQUE_APPLICATION_H */

@@ -1,14 +1,14 @@
 @test("It should accept a filename of a few characters")
-@given("file", filename="jcu.t")
+@given("file", filename="tcq.t")
 some content
 @whenRun("./testers/print-args.sh")
 @expectOutput("stdout")
-{{any}}/jcu.t
+{{any}}/tcq.t
 
 @endtest
 
 @test("It should accept a filename of the max length")
-@given("file", filename="jcunit-ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff")
+@given("file", filename="testcalque-ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff")
 some content
 @whenRun("/bin/cat")
 @expectOutput("stdout")
@@ -19,14 +19,14 @@ some content
 @given("file")
 
 @@test("Too long filename")
-@@given("file", filename="jcunit-fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff")
+@@given("file", filename="testcalque-fffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff")
 some content
 @@whenRun("/bin/cat")
 @@expectOutput("stdout")
 some content
 @@endtest
 
-@whenRun("./bin/jcunit", args="--no-cache")
+@whenRun("./bin/testcalque", args="--no-cache")
 @expectOutput("stdout")
 Time: {{any}}
 FAILED!

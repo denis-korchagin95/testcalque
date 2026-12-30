@@ -23,7 +23,7 @@ oops
 @@expectExitCode("0")
 @@endtest
 
-@whenRun("./bin/jcunit")
+@whenRun("./bin/testcalque")
 @expectExitCode("2")
 @expectOutput("stdout")
 FFF                                                (100%)
@@ -81,7 +81,7 @@ oops
 
 @@endtest
 
-@whenRun("./bin/jcunit", args="--run-mode=detail")
+@whenRun("./bin/testcalque", args="--run-mode=detail")
 @expectExitCode("2")
 @expectOutput("stdout")
 Test Suite: some-test.test

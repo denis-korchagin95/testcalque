@@ -7,7 +7,7 @@
 @@expectOutput("stdout")
 @@endtest
 
-@whenRun("./bin/jcunit")
+@whenRun("./bin/testcalque")
 @expectExitCode("2")
 @expectOutput("stdout")
 E                                                  (100%)
@@ -31,13 +31,13 @@ Passed: 0, Skipped: 0, Errors: 1, Failed: 0, Incomplete: 0
 
 @@@@test()
 
-@@whenRun("./bin/jcunit")
+@@whenRun("./bin/testcalque")
 @@expectOutput("stderr")
 Some output
 
 @@endtest
 
-@whenRun("./bin/jcunit")
+@whenRun("./bin/testcalque")
 @expectExitCode("2")
 @expectOutput("stdout")
 F                                                  (100%)
@@ -67,13 +67,13 @@ Passed: 0, Skipped: 0, Errors: 0, Failed: 1, Incomplete: 0
 @@@@test()
 @@@@endtest()
 
-@@whenRun("./bin/jcunit")
+@@whenRun("./bin/testcalque")
 @@expectOutput("stderr")
 {{any}}:2: There is no any requirement provided for test!
 
 @@endtest
 
-@whenRun("./bin/jcunit")
+@whenRun("./bin/testcalque")
 @expectOutput("stdout")
 .                                                  (100%)
 
@@ -91,13 +91,13 @@ Passed: 1, Skipped: 0, Errors: 0, Failed: 0, Incomplete: 0
 @@given("file")
 
 @@@@test("Some test")
-@@@@whenRun("./bin/jcunit")
+@@@@whenRun("./bin/testcalque")
 @@@@endtest()
 
-@@whenRun("./bin/jcunit")
+@@whenRun("./bin/testcalque")
 @@endtest
 
-@whenRun("./bin/jcunit")
+@whenRun("./bin/testcalque")
 @expectExitCode("2")
 @expectOutput("stdout")
 I                                                  (100%)

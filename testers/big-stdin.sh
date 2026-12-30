@@ -12,4 +12,4 @@ while [ "$i" -lt 5 ]; do
     i=$((i + 1))
 done > "$suite"
 
-./bin/jcunit --no-cache "$suite" | tail -n 1
+./bin/testcalque --no-cache "$suite" | tail -n 1

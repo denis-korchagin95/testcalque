@@ -1,4 +1,4 @@
-JCUnit - a very simple unit testing framework for C
+Testcalque - a simple golden testing framework for command-line programs
 ===
 
 ## Installation
@@ -32,7 +32,7 @@ hello
 Run it:
 
 ```sh
-jcunit example.test
+testcalque example.test
 ```
 
 Output:
@@ -48,7 +48,7 @@ Passed: 1, Skipped: 0, Errors: 0, Failed: 0, Incomplete: 0
 You can also pass a directory to run all `.test` files in it:
 
 ```sh
-jcunit ./tests
+testcalque ./tests
 ```
 
 Files run in the order of their names (byte by byte, so `10.test` goes before `2.test`), files of nested directories run after the files of the directory itself. Symbolic links to files and directories are followed, a file reachable by several paths runs once, broken links are ignored.
@@ -56,7 +56,7 @@ Files run in the order of their names (byte by byte, so `10.test` goes before `2
 ## Usage
 
 ```
-jcunit [options] path [paths...]
+testcalque [options] path [paths...]
 ```
 
 ### Options
@@ -72,7 +72,7 @@ jcunit [options] path [paths...]
 | `--version` | Show version |
 | `--help` | Show help message |
 
-Caching can also be disabled by setting the environment variable `JCUNIT_NO_CACHE=1`.
+Caching can also be disabled by setting the environment variable `TESTCALQUE_NO_CACHE=1`.
 
 ## Test Language
 
@@ -104,7 +104,7 @@ me@@example.com
 
 Omit `@given` or use `@given("none")` for testing programs that don't need input files (e.g. `--help` output).
 Use `@given("reference", path="...")` to test with an existing file without inlining its content.
-A program without `/` in its name, e.g. `@whenRun("grep")`, is searched for in the current directory and then in `PATH`. All relative paths start from the directory where `jcunit` was run.
+A program without `/` in its name, e.g. `@whenRun("grep")`, is searched for in the current directory and then in `PATH`. All relative paths start from the directory where `testcalque` was run.
 Use `@given("stdin")` for programs that read from standard input. Without it, the standard input is empty.
 
 A test fails when its program:
@@ -170,6 +170,8 @@ See the full grammar in [test-grammar](./test-grammar) and examples in the [exam
 
 ## About
 
-JCUnit is an Open Source project covered by the [MIT License](./LICENSE).
+Testcalque is an Open Source project covered by the [MIT License](./LICENSE).
 
-The name "JCUnit" is just an abbreviation of "Just C Unit".
+The name comes from the French word "calque" (tracing paper): Testcalque lays the output of a program over the expected one and shows where they differ.
+
+The project was called JCUnit up to version 1.4.0. It was renamed because a Java project with the same name already exists.

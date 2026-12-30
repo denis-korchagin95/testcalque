@@ -6,7 +6,7 @@
 @@whenRun("/bin/echo")
 @@endtest
 
-@whenRun("./bin/jcunit", args="--no-cache")
+@whenRun("./bin/testcalque", args="--no-cache")
 @expectExitCode("0")
 @expectOutput("stdout")
 S                                                  (100%)
@@ -38,7 +38,7 @@ Passed: 0, Skipped: 1, Errors: 0, Failed: 0, Incomplete: 0
 @@whenRun("/bin/echo")
 @@endtest
 
-@whenRun("./bin/jcunit", args="--no-cache")
+@whenRun("./bin/testcalque", args="--no-cache")
 @expectExitCode("2")
 @expectOutput("stdout")
 IFEI                                               (100%)

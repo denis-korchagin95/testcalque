@@ -20,7 +20,7 @@
 #include "headers/cache.h"
 #include "headers/stop-handler.h"
 
-#define PROGRAM_NAME "jcunit"
+#define PROGRAM_NAME "testcalque"
 
 void show_help(const char * name, FILE * output);
 
@@ -48,18 +48,18 @@ int main(int argc, char * argv[])
         exit(exit_code);
     }
     if (application_context.options & OPTION_SHOW_VERSION) {
-        fprintf(stdout, "%s version %s\n", PROGRAM_NAME, JCUNIT_VERSION);
+        fprintf(stdout, "%s version %s\n", PROGRAM_NAME, TESTCALQUE_VERSION);
         exit(exit_code);
     }
     if (application_context.options & OPTION_NO_CACHE) {
-        putenv("JCUNIT_NO_CACHE=1");
+        putenv("TESTCALQUE_NO_CACHE=1");
     }
     if (application_context.options & OPTION_CLEAR_CACHE) {
         remove(CACHE_FILENAME);
     }
 
     if (atexit(cleanup) != 0) {
-        jcunit_fatal_error("Can't register atexit handler!");
+        testcalque_fatal_error("Can't register atexit handler!");
     }
 
     memory_blob_pool_init_pools();

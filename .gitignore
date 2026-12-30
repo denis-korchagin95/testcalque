@@ -2,4 +2,4 @@
 /obj
 /dependencies.mk
 /.idea
-/.jcunit_cache
+/.testcalque_cache

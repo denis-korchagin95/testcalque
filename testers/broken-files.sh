@@ -1,5 +1,5 @@
 #!/bin/sh
-jcunit="$(pwd)/bin/jcunit"
+testcalque="$(pwd)/bin/testcalque"
 dir=$(mktemp -d) || exit 1
 trap 'rm -rf "${dir:?}"' EXIT
 cd "$dir" || exit 1
@@ -13,4 +13,4 @@ mkdir tests
 printf '@test("Unknown requirement")\n@given_file\n@whenRun("/bin/echo")\n@expectOutput("stdout")\n@endtest\n' > tests/unknown.test
 { print_test "Finished test"; printf '@endtest\n\n'; print_test "Unterminated test"; } > tests/unterminated.test
 
-"$jcunit" --no-cache "$@"
+"$testcalque" --no-cache "$@"

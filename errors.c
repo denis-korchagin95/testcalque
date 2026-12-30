@@ -14,7 +14,7 @@ jmp_buf * source_error_handler = NULL;
 
 static void print_error(const char * fmt, va_list args);
 
-void jcunit_fatal_error(const char * fmt, ...)
+void testcalque_fatal_error(const char * fmt, ...)
 {
     va_list args;
 
@@ -25,7 +25,7 @@ void jcunit_fatal_error(const char * fmt, ...)
     exit(1);
 }
 
-void jcunit_source_error(struct source_position position, const char * fmt, ...)
+void testcalque_source_error(struct source_position position, const char * fmt, ...)
 {
     va_list args;
 

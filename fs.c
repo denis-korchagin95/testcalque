@@ -88,7 +88,7 @@ void fs_read_dir(const char * path, fs_read_dir_func * read_dir_func, void * con
         int i, entries_count = scandir(directory, &entries, NULL, compare_entries);
 
         if (entries_count < 0) {
-            jcunit_fatal_error("Can't open directory \"%s\"!", directory);
+            testcalque_fatal_error("Can't open directory \"%s\"!", directory);
         }
 
         for (i = 0; i < entries_count; ++i) {
