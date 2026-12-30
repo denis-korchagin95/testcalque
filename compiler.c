@@ -238,11 +238,7 @@ void given_test_requirement_compiler(struct test_requirement_compiler_context * 
         struct ast_requirement_argument,
         list_entry
         );
-        if (argument->name == NULL) {
-            given_type = argument->value;
-            continue;
-        }
-        if (strcmp("type", argument->name->value) == 0) {
+        if (argument->name == NULL || strcmp("type", argument->name->value) == 0) {
             if (given_type != NULL) {
                 jcunit_source_error(context->requirement->position, "Cannot be both definition of 'type' named and unnamed or redefinition of 'type' for the 'given' requirement!");
             }
@@ -354,18 +350,17 @@ void when_run_requirement_compiler(struct test_requirement_compiler_context * co
             struct ast_requirement_argument,
             list_entry
         );
-        if (argument->name == NULL) {
-            program = argument->value;
-            continue;
-        }
-        if (strcmp("program", argument->name->value) == 0) {
+        if (argument->name == NULL || strcmp("program", argument->name->value) == 0) {
             if (program != NULL) {
                 jcunit_source_error(context->requirement->position, "Cannot be both definition of 'program' named and unnamed for the 'whenRun' requirement!");
             }
             program = argument->value;
             continue;
         }
-        if (argument->name != NULL && strcmp("args", argument->name->value) == 0) {
+        if (strcmp("args", argument->name->value) == 0) {
+            if (args != NULL) {
+                jcunit_source_error(context->requirement->position, "Cannot be redefinition of 'args' for the 'whenRun' requirement!");
+            }
             args = argument->value;
             continue;
         }
@@ -401,6 +396,9 @@ void expect_output_requirement_compiler(struct test_requirement_compiler_context
     unsigned int arguments_count = slist_count(&context->requirement->arguments);
     if (arguments_count == 0) {
         jcunit_source_error(context->requirement->position, "No arguments are given for 'expectOutput' directive!");
+    }
+    if (arguments_count > 1) {
+        jcunit_source_error(context->requirement->position, "The 'expectOutput' requirement must have exactly one argument!");
     }
     struct ast_requirement_argument * argument = list_get_owner(
         context->requirement->arguments.next,
@@ -477,6 +475,12 @@ void should_be_skipped_requirement_compiler(struct test_requirement_compiler_con
     if (context->test->base.flags & TEST_FLAG_SKIPPED) {
         duplicate_requirement_error(context);
     }
+    if (!list_is_empty(&context->requirement->arguments)) {
+        jcunit_source_error(context->requirement->position, "The 'shouldBeSkipped' requirement must not have any arguments!");
+    }
+    if (context->requirement->content != NULL) {
+        jcunit_source_error(context->requirement->position, "The 'shouldBeSkipped' requirement must not contain any content!");
+    }
     context->test->base.flags |= TEST_FLAG_SKIPPED;
 }
 
@@ -520,11 +524,7 @@ void test_arguments_compiler(struct abstract_test * test, struct ast_test * ast_
             struct ast_requirement_argument,
             list_entry
         );
-        if (argument->name == NULL) {
-            name = argument->value;
-            continue;
-        }
-        if (strcmp("name", argument->name->value) == 0) {
+        if (argument->name == NULL || strcmp("name", argument->name->value) == 0) {
             if (name != NULL) {
                 jcunit_source_error(ast_test->position, "Cannot be both definition of 'name' named and unnamed for the 'test' directive!");
             }

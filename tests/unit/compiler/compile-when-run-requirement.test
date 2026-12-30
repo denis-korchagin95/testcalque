@@ -120,3 +120,31 @@ some content of the 'whenRun' requirement
 {{any}}:4: The duplicate 'whenRun' requirement for the test 'Some Test Name'!
 
 @endtest
+
+@test("It should show an error on an unnamed 'program' after the named one")
+@given("file")
+
+@@test("Some Test Name")
+@@whenRun(program="./bin/some-tester", "./bin/other-tester")
+@@expectOutput("stdout")
+@@endtest
+
+@whenRun("./bin/testers/compiler-tester")
+@expectOutput("stderr")
+{{any}}:3: Cannot be both definition of 'program' named and unnamed for the 'whenRun' requirement!
+
+@endtest
+
+@test("It should show an error on redefinition of the 'args' argument of the 'whenRun' requirement")
+@given("file")
+
+@@test("Some Test Name")
+@@whenRun("./bin/some-tester", args="a", args="b")
+@@expectOutput("stdout")
+@@endtest
+
+@whenRun("./bin/testers/compiler-tester")
+@expectOutput("stderr")
+{{any}}:3: Cannot be redefinition of 'args' for the 'whenRun' requirement!
+
+@endtest

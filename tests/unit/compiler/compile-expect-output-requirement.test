@@ -102,3 +102,17 @@ second
 {{any}}:5: The duplicate 'expectOutput' requirement for the test 'Some Test Name'!
 
 @endtest
+
+@test("It should show an error on an extra argument of the 'expectOutput' requirement")
+@given("file")
+
+@@test("Some Test Name")
+@@whenRun("./bin/some-tester")
+@@expectOutput("stdout", trim="yes")
+@@endtest
+
+@whenRun("./bin/testers/compiler-tester")
+@expectOutput("stderr")
+{{any}}:4: The 'expectOutput' requirement must have exactly one argument!
+
+@endtest

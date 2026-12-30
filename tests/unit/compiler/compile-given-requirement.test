@@ -124,3 +124,18 @@
 {{any}}:4: The duplicate 'given' requirement for the test 'Some Test Name'!
 
 @endtest
+
+@test("It should show an error on an unnamed 'type' after the named one")
+@given("file")
+
+@@test("Some Test Name")
+@@given(type="file", "stdin")
+@@whenRun("./bin/some-tester")
+@@expectOutput("stdout")
+@@endtest
+
+@whenRun("./bin/testers/compiler-tester")
+@expectOutput("stderr")
+{{any}}:3: Cannot be both definition of 'type' named and unnamed or redefinition of 'type' for the 'given' requirement!
+
+@endtest

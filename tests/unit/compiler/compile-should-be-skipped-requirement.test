@@ -1,0 +1,30 @@
+@test("It should show an error on an argument of the 'shouldBeSkipped' requirement")
+@given("file")
+
+@@test("Some Test Name")
+@@shouldBeSkipped("Some reason")
+@@whenRun("./bin/some-tester")
+@@expectOutput("stdout")
+@@endtest
+
+@whenRun("./bin/testers/compiler-tester")
+@expectOutput("stderr")
+{{any}}:3: The 'shouldBeSkipped' requirement must not have any arguments!
+
+@endtest
+
+@test("It should show an error on a content of the 'shouldBeSkipped' requirement")
+@given("file")
+
+@@test("Some Test Name")
+@@shouldBeSkipped
+Some reason
+@@whenRun("./bin/some-tester")
+@@expectOutput("stdout")
+@@endtest
+
+@whenRun("./bin/testers/compiler-tester")
+@expectOutput("stderr")
+{{any}}:3: The 'shouldBeSkipped' requirement must not contain any content!
+
+@endtest

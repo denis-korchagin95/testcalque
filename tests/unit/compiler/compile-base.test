@@ -130,3 +130,17 @@
 {{any}}:2: Cannot be redefinition of 'timeout' for the 'test' directive!
 
 @endtest
+
+@test("It should show an error on an unnamed 'name' after the named one")
+@given("file")
+
+@@test(name="Some Test Name", "Other Test Name")
+@@whenRun("./bin/some-tester")
+@@expectOutput("stdout")
+@@endtest
+
+@whenRun("./bin/testers/compiler-tester")
+@expectOutput("stderr")
+{{any}}:2: Cannot be both definition of 'name' named and unnamed for the 'test' directive!
+
+@endtest
