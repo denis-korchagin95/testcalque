@@ -16,6 +16,7 @@
 #include "headers/match.h"
 #include "headers/util.h"
 #include "headers/errors.h"
+#include "headers/stop-handler.h"
 #include "headers/allocator.h"
 
 
@@ -112,6 +113,7 @@ void resolve_given_filename(struct program_runner_test * test, struct program_ru
         if (mkdtemp(given_directory) == NULL) {
             jcunit_fatal_error("Cannot create temporary directory: \"%s\"!", strerror(errno));
         }
+        stop_handler_set_given_directory(given_directory);
         snprintf(given_filename, sizeof(given_filename), "%s/%s", given_directory, test->given_filename->value);
     } else {
         strncpy(given_filename, (const char *)jcunit_given_file_template, MAX_TEST_GIVEN_FILENAME_LEN);
@@ -123,14 +125,17 @@ void resolve_given_filename(struct program_runner_test * test, struct program_ru
             close(fd);
         }
     }
+    stop_handler_set_given_file(given_filename);
     test_result->given_filename = make_string(given_filename, strlen(given_filename));
 }
 
 void remove_given_file(struct program_runner_test * test, struct program_runner_test_result * test_result)
 {
     unlink(test_result->given_filename->value);
+    stop_handler_set_given_file(NULL);
     if (test->given_filename != NULL) {
         rmdir(given_directory);
+        stop_handler_set_given_directory(NULL);
     }
 }
 

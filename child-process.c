@@ -15,6 +15,7 @@
 
 #include "headers/child-process.h"
 #include "headers/errors.h"
+#include "headers/stop-handler.h"
 
 #define PIPE_COUNT (3)
 
@@ -27,11 +28,7 @@
 
 #define DISCARD_BUFFER_SIZE (4096)
 
-#define STOP_SIGNALS_COUNT (3)
-
 static int pipes[PIPE_COUNT][2] = {0};
-static const int stop_signals[STOP_SIGNALS_COUNT] = {SIGINT, SIGTERM, SIGHUP};
-static volatile pid_t running_group = 0;
 
 static bool write_input_chunk(int fd, struct process_input * input, unsigned int * written);
 static bool read_output_chunk(int fd, struct process_output * output);
@@ -44,7 +41,6 @@ static bool exchange_data(
 );
 static bool wait_for_exit(pid_t pid, int * status, const struct timespec * start, unsigned int timeout);
 static int get_remaining_time(const struct timespec * start, unsigned int timeout);
-static void stop_with_running_group(int signal_number);
 
 int child_process_run(
     const char * path,
@@ -58,11 +54,9 @@ int child_process_run(
     pid_t pid;
     int status, exec_error;
     int exec_error_pipe[2];
-    unsigned int i;
     bool is_in_time;
     struct timespec start;
     void (*sigpipe_handler)(int);
-    void (*stop_handlers[STOP_SIGNALS_COUNT])(int);
 
     if (stdin_input != NULL) {
         if (pipe(pipes[PIPE_STDIN]) < 0) {
@@ -134,13 +128,7 @@ int child_process_run(
     if (timeout > 0) {
         /* the own group allows to stop the program with all its children, but Ctrl+C doesn't reach this group */
         setpgid(pid, pid);
-        running_group = pid;
-        for (i = 0; i < STOP_SIGNALS_COUNT; ++i) {
-            stop_handlers[i] = signal(stop_signals[i], stop_with_running_group);
-            if (stop_handlers[i] == SIG_IGN) {
-                signal(stop_signals[i], SIG_IGN);
-            }
-        }
+        stop_handler_set_group(pid);
     }
 
     /* use all pipes at once before waitpid to avoid deadlock */
@@ -153,11 +141,7 @@ int child_process_run(
         stdout_output->error_code = ERROR_CODE_TIMEOUT;
     }
 
-    if (timeout > 0) {
-        for (i = 0; i < STOP_SIGNALS_COUNT; ++i) {
-            signal(stop_signals[i], stop_handlers[i]);
-        }
-    }
+    stop_handler_set_group(0);
     signal(SIGPIPE, sigpipe_handler);
 
     if (read(exec_error_pipe[PIPE_INPUT_FD], &exec_error, sizeof(exec_error)) == (ssize_t)sizeof(exec_error)) {
@@ -198,13 +182,6 @@ int get_remaining_time(const struct timespec * start, unsigned int timeout)
     clock_gettime(CLOCK_MONOTONIC, &now);
     elapsed = (long)(now.tv_sec - start->tv_sec) * 1000 + (now.tv_nsec - start->tv_nsec) / 1000000;
     return elapsed < (long)timeout * 1000 ? (int)((long)timeout * 1000 - elapsed) : 0;
-}
-
-void stop_with_running_group(int signal_number)
-{
-    kill(-running_group, SIGKILL);
-    signal(signal_number, SIG_DFL);
-    raise(signal_number);
 }
 
 bool write_input_chunk(int fd, struct process_input * input, unsigned int * written)

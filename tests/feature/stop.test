@@ -1,0 +1,16 @@
+@test("It should remove the given file when it is stopped by a signal")
+@whenRun("./testers/stop-with-given-file.sh", args="'\"file\"'")
+@expectOutput("stdout")
+the file exists while the program runs
+the file is removed
+
+@endtest
+
+@test("It should remove the given file with its directory when it is stopped by a signal")
+@whenRun("./testers/stop-with-given-file.sh", args="'\"file\", filename=\"some-file.txt\"'")
+@expectOutput("stdout")
+the file exists while the program runs
+the file is removed
+the directory is removed
+
+@endtest

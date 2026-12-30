@@ -18,6 +18,7 @@
 #include "headers/util.h"
 #include "headers/diff.h"
 #include "headers/cache.h"
+#include "headers/stop-handler.h"
 
 #define PROGRAM_NAME "jcunit"
 
@@ -90,6 +91,8 @@ int main(int argc, char * argv[])
     }
 
     struct tests_results * tests_results = NULL;
+
+    stop_handler_install();
 
     run_suites(&test_suites, &tests_results, &application_context, stdout);
 
