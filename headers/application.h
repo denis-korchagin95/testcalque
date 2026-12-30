@@ -34,7 +34,8 @@ struct test_suites
 extern int no_summary;
 
 void init_application_context(struct application_context * application_context);
-void fetch_sources(int argc, char * argv[], struct array * sources);
+/* returns the number of the directories that cannot be read */
+unsigned int fetch_sources(int argc, char * argv[], struct array * sources);
 struct cache_store;
 
 void read_suites(

@@ -9,6 +9,7 @@
 #define ERROR_CODE_CANNOT_RUN       (5)
 #define ERROR_CODE_TIMEOUT          (6)
 #define ERROR_CODE_GIVEN_NOT_FOUND  (7)
+#define ERROR_CODE_GIVEN_NOT_CREATED (8)
 
 struct process_input
 {

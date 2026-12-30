@@ -120,6 +120,9 @@ void print_program_runner_error(struct program_runner_test_result * test_result,
                 test_result->given_filename->value
             );
             break;
+        case ERROR_CODE_GIVEN_NOT_CREATED:
+            fprintf(output, "The given file cannot be created: \"%s\"!\n", strerror(test_result->system_error));
+            break;
         case ERROR_CODE_READ_CHILD_DATA:
             fprintf(output, "Can't read the program data!\n");
             break;

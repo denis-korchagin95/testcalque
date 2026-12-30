@@ -26,10 +26,10 @@
 #define FILE_PLACEHOLDER_LEN 8
 
 
-static void fill_file_from_string(FILE * file, const struct string * content);
 static struct program_runner_test_result * make_program_runner_test_result(struct program_runner_test * test);
-static void make_given_file(const struct string * filename, const struct string * content);
-static void resolve_given_filename(struct program_runner_test * test, struct program_runner_test_result * test_result);
+static bool create_given_file(struct program_runner_test * test, struct program_runner_test_result * test_result);
+static bool make_given_file(const struct string * filename, const struct string * content);
+static bool resolve_given_filename(struct program_runner_test * test, struct program_runner_test_result * test_result);
 static void remove_given_file(struct program_runner_test * test, struct program_runner_test_result * test_result);
 static void try_to_run_program(
     const char * program,
@@ -79,11 +79,6 @@ struct abstract_test_result * test_run(struct abstract_test * test)
     }
 }
 
-void fill_file_from_string(FILE * file, const struct string * content)
-{
-    fwrite(content->value, sizeof(char), content->len, file);
-}
-
 struct program_runner_test_result * make_program_runner_test_result(struct program_runner_test * test)
 {
     struct program_runner_test_result * test_result = memory_blob_pool_alloc_zeroed(&memory_pool, sizeof(struct program_runner_test_result));
@@ -94,24 +89,41 @@ struct program_runner_test_result * make_program_runner_test_result(struct progr
     return test_result;
 }
 
-void make_given_file(const struct string * filename, const struct string * content)
+bool create_given_file(struct program_runner_test * test, struct program_runner_test_result * test_result)
 {
-    FILE * file = fopen(filename->value, "w");
-    if (file == NULL) {
-        testcalque_fatal_error("Can't open the file: %s!\n", strerror(errno));
+    if (
+        resolve_given_filename(test, test_result)
+        && make_given_file(test_result->given_filename, test->given_file_content)
+    ) {
+        return true;
     }
-    if (content != NULL) {
-        fill_file_from_string(file, content);
+    test_result->error_code = ERROR_CODE_GIVEN_NOT_CREATED;
+    test_result->system_error = errno;
+    test_result->base.status = TEST_RESULT_STATUS_ERROR;
+    if (test_result->given_filename != NULL) {
+        remove_given_file(test, test_result);
     }
-    fclose(file);
+    return false;
 }
 
-void resolve_given_filename(struct program_runner_test * test, struct program_runner_test_result * test_result)
+bool make_given_file(const struct string * filename, const struct string * content)
+{
+    FILE * file = fopen(filename->value, "w");
+    bool is_written;
+    if (file == NULL) {
+        return false;
+    }
+    is_written = content == NULL || fwrite(content->value, sizeof(char), content->len, file) == content->len;
+    /* the rest of the content is written here */
+    return fclose(file) == 0 && is_written;
+}
+
+bool resolve_given_filename(struct program_runner_test * test, struct program_runner_test_result * test_result)
 {
     if (test->given_filename != NULL) {
         strcpy(given_directory, GIVEN_DIRECTORY_TEMPLATE);
         if (mkdtemp(given_directory) == NULL) {
-            testcalque_fatal_error("Cannot create temporary directory: \"%s\"!", strerror(errno));
+            return false;
         }
         stop_handler_set_given_directory(given_directory);
         snprintf(given_filename, sizeof(given_filename), "%s/%s", given_directory, test->given_filename->value);
@@ -120,13 +132,14 @@ void resolve_given_filename(struct program_runner_test * test, struct program_ru
         {
             int fd = mkstemp(given_filename);
             if (fd < 0) {
-                testcalque_fatal_error("Cannot create temporary file: \"%s\"!", strerror(errno));
+                return false;
             }
             close(fd);
         }
     }
     stop_handler_set_given_file(given_filename);
     test_result->given_filename = make_string(given_filename, strlen(given_filename));
+    return true;
 }
 
 void remove_given_file(struct program_runner_test * test, struct program_runner_test_result * test_result)
@@ -324,8 +337,9 @@ struct abstract_test_result * program_runner_test_runner(struct abstract_test * 
     string_protect(executable);
 
     if (this_test->given_type == TEST_PROGRAM_RUNNER_GIVEN_TYPE_FILE) {
-        resolve_given_filename(this_test, test_result);
-        make_given_file(test_result->given_filename, this_test->given_file_content);
+        if (!create_given_file(this_test, test_result)) {
+            return (struct abstract_test_result *)test_result;
+        }
     } else if (this_test->given_type == TEST_PROGRAM_RUNNER_GIVEN_TYPE_REFERENCE) {
         test_result->given_filename = this_test->given_path;
         string_protect(this_test->given_path);

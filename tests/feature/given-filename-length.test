@@ -36,3 +36,25 @@ Passed: 0, Skipped: 0, Errors: 1, Failed: 0, Incomplete: 0
 {{any}}:3: Too long 'filename' of the 'given' requirement!
 
 @endtest
+
+@test("It should reject the names of the current and parent directories")
+@given("file")
+
+@@test("A parent directory")
+@@given("file", filename="..")
+some content
+@@whenRun("/bin/cat")
+@@expectOutput("stdout")
+some content
+@@endtest
+
+@whenRun("./bin/testcalque", args="--no-cache")
+@expectOutput("stdout")
+Time: {{any}}
+FAILED!
+Passed: 0, Skipped: 0, Errors: 1, Failed: 0, Incomplete: 0
+
+@expectOutput("stderr")
+{{any}}:3: The filename cannot be ".." for the 'given' requirement!
+
+@endtest

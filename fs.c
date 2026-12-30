@@ -3,6 +3,8 @@
 #endif
 
 #include <sys/stat.h>
+#include <stdio.h>
+#include <errno.h>
 #include <dirent.h>
 #include <stdlib.h>
 #include <string.h>
@@ -10,7 +12,6 @@
 
 #include "headers/fs.h"
 #include "headers/array.h"
-#include "headers/errors.h"
 #include "headers/util.h"
 #include "headers/allocator.h"
 
@@ -73,10 +74,10 @@ static bool has_path(struct array * paths, const char * path)
     return false;
 }
 
-void fs_read_dir(const char * path, fs_read_dir_func * read_dir_func, void * context)
+unsigned int fs_read_dir(const char * path, fs_read_dir_func * read_dir_func, void * context)
 {
     struct array directories = {NULL, 0, 0}, linked_directories = {NULL, 0, 0};
-    unsigned int next_directory;
+    unsigned int next_directory, unreadable_count = 0;
     bool request_to_quit = false;
 
     array_append(&directories, (char *) path);
@@ -88,7 +89,9 @@ void fs_read_dir(const char * path, fs_read_dir_func * read_dir_func, void * con
         int i, entries_count = scandir(directory, &entries, NULL, compare_entries);
 
         if (entries_count < 0) {
-            testcalque_fatal_error("Can't open directory \"%s\"!", directory);
+            fprintf(stderr, "Can't open directory \"%s\": %s\n", directory, strerror(errno));
+            ++unreadable_count;
+            continue;
         }
 
         for (i = 0; i < entries_count; ++i) {
@@ -130,6 +133,7 @@ void fs_read_dir(const char * path, fs_read_dir_func * read_dir_func, void * con
         }
         free(entries);
     }
+    return unreadable_count;
 }
 
 char * get_entry_path(const char * path, uint32_t path_len, struct dirent * dirent, unsigned int flags)

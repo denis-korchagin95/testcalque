@@ -72,10 +72,9 @@ struct test_suite * compile_test_suite(struct source * source)
     struct test_suite * test_suite = NULL;
     jmp_buf error_handler;
 
-    init_tokenizer_context(&context, source->filename);
-
     source_error_handler = &error_handler;
     if (setjmp(error_handler) == 0) {
+        init_tokenizer_context(&context, source->filename);
         test_suite = do_compile_test_suite(source, parse_test_suite(&context));
     }
     source_error_handler = NULL;
@@ -324,6 +323,9 @@ void given_test_requirement_compiler(struct test_requirement_compiler_context * 
         }
         if (strchr(given_filename->value, '/') != NULL) {
             testcalque_source_error(context->requirement->position, "Cannot be any path separators in 'filename' argument of the 'given' requirement!");
+        }
+        if (strcmp(".", given_filename->value) == 0 || strcmp("..", given_filename->value) == 0) {
+            testcalque_source_error(context->requirement->position, "The filename cannot be \"%s\" for the 'given' requirement!", given_filename->value);
         }
     }
     context->test->given_type = TEST_PROGRAM_RUNNER_GIVEN_TYPE_FILE;

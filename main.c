@@ -65,15 +65,15 @@ int main(int argc, char * argv[])
     memory_blob_pool_init_pools();
 
     struct array sources = {NULL, 0, 0};
+    struct test_suites test_suites = {NULL, 0, 0};
 
-    fetch_sources(argc, argv, &sources);
+    test_suites.broken_files_count = fetch_sources(argc, argv, &sources);
 
-    if (sources.count == 0) {
+    if (sources.count == 0 && test_suites.broken_files_count == 0) {
         fprintf(stdout, "No sources found!\n");
         exit(exit_code);
     }
 
-    struct test_suites test_suites;
     struct cache_store * cache_store_to_save = NULL;
 
     read_suites(&sources, &test_suites, &application_context, &cache_store_to_save);

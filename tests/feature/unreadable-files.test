@@ -1,0 +1,76 @@
+@test("It should run the other tests when some files cannot be read")
+@whenRun("./testers/unreadable-files.sh", args="--run-mode=detail tests")
+@expectExitCode("2")
+@expectOutput("stdout")
+Test Suite: a.test
+          PASS First test
+
+Test Suite: c.test
+          PASS Last test
+
+Time: {{any}}
+FAILED!
+Passed: 2, Skipped: 0, Errors: 3, Failed: 0, Incomplete: 0
+
+@expectOutput("stderr")
+Can't open directory "{{any}}/tests/closed-dir": Permission denied
+Can't read file "{{any}}/tests/b.test": Permission denied
+Can't read file "{{any}}/tests/no-entry-dir/e.test": Permission denied
+
+@endtest
+
+@test("It should not run the default directory instead of the unreadable one")
+@whenRun("./testers/unreadable-files.sh", args="tests/closed-dir")
+@expectExitCode("2")
+@expectOutput("stdout")
+Time: {{any}}
+FAILED!
+Passed: 0, Skipped: 0, Errors: 1, Failed: 0, Incomplete: 0
+
+@expectOutput("stderr")
+Can't open directory "{{any}}/tests/closed-dir": Permission denied
+
+@endtest
+
+@test("It should run the other tests when the given file cannot be created")
+@given("file", filename="full-disk.test")
+
+@@test("A given file")
+@@given("file")
+some content
+@@whenRun("/bin/cat")
+@@expectOutput("stdout")
+some content
+@@endtest
+
+@@test("A given file with a filename")
+@@given("file", filename="some-file.txt")
+some content
+@@whenRun("/bin/cat")
+@@expectOutput("stdout")
+some content
+@@endtest
+
+@@test("No given file")
+@@whenRun("/bin/echo")
+@@expectOutput("stdout")
+{{any}}
+@@endtest
+
+@whenRun("./testers/full-disk.sh")
+@expectExitCode("2")
+@expectOutput("stdout")
+EE.                                                (100%)
+
+There are 2 errors:
+
+1) full-disk.test : A given file
+The given file cannot be created: "File too large"!
+2) full-disk.test : A given file with a filename
+The given file cannot be created: "File too large"!
+
+Time: {{any}}
+FAILED!
+Passed: 1, Skipped: 0, Errors: 2, Failed: 0, Incomplete: 0
+
+@endtest

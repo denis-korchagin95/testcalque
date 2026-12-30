@@ -115,7 +115,7 @@ A test fails when its program:
 
 A program that exceeds the time limit is stopped together with the processes it started, and the test ends with an error.
 
-A file with a syntax error is skipped and counted in `Errors`, the tests of the other files still run. The exit code is 2 if there are any errors, failures or incomplete tests.
+A file with a syntax error, or a file or directory that cannot be read, is skipped and counted in `Errors`, the tests of the other files still run. The exit code is 2 if there are any errors, failures or incomplete tests.
 
 A test with neither `@expectOutput` nor `@expectExitCode` is **incomplete**: its program does not run.
 

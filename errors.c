@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <stdarg.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "headers/errors.h"
 
@@ -13,6 +14,7 @@
 jmp_buf * source_error_handler = NULL;
 
 static void print_error(const char * fmt, va_list args);
+static void leave_source(void);
 
 void testcalque_fatal_error(const char * fmt, ...)
 {
@@ -35,6 +37,18 @@ void testcalque_source_error(struct source_position position, const char * fmt, 
     print_error(fmt, args);
     va_end(args);
 
+    leave_source();
+}
+
+void testcalque_unreadable_source_error(const char * filename, int system_error)
+{
+    fprintf(stderr, "Can't read file \"%s\": %s\n", filename, strerror(system_error));
+
+    leave_source();
+}
+
+void leave_source(void)
+{
     if (source_error_handler != NULL) {
         longjmp(*source_error_handler, 1);
     }

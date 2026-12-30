@@ -14,5 +14,6 @@ extern jmp_buf * source_error_handler;
 
 void testcalque_fatal_error(const char * fmt, ...);
 void testcalque_source_error(struct source_position position, const char * fmt, ...);
+void testcalque_unreadable_source_error(const char * filename, int system_error);
 
 #endif /* TESTCALQUE_ERRORS_H */

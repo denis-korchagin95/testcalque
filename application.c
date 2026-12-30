@@ -47,8 +47,9 @@ void init_application_context(struct application_context * application_context)
     application_context->timeout = DEFAULT_TEST_TIMEOUT;
 }
 
-void fetch_sources(int argc, char * argv[], struct array * sources)
+unsigned int fetch_sources(int argc, char * argv[], struct array * sources)
 {
+    unsigned int unreadable_count = 0;
     const char * resolved_path;
     int i;
     for(i = 1; i < argc; ++i) {
@@ -61,13 +62,13 @@ void fetch_sources(int argc, char * argv[], struct array * sources)
             testcalque_fatal_error("Can't to resolve the path \"%s\"!", arg);
         }
         if (fs_is_dir(resolved_path)) {
-            fs_read_dir(resolved_path, fetch_directory_sources, sources);
+            unreadable_count += fs_read_dir(resolved_path, fetch_directory_sources, sources);
             resolved_path = NULL;
             continue;
         }
         fetch_one_source(resolved_path, sources, NULL);
     }
-    if (sources->count == 0) {
+    if (sources->count == 0 && unreadable_count == 0) {
         resolved_path = fs_resolve_path(default_tests_path);
         if (resolved_path == NULL) {
             testcalque_fatal_error("There are no files provided or default tests path \"%s\" not found!", default_tests_path);
@@ -75,9 +76,10 @@ void fetch_sources(int argc, char * argv[], struct array * sources)
         if (!fs_is_dir(resolved_path)) {
             testcalque_fatal_error("Can't found the specified directory \"%s\"!", default_tests_path);
         }
-        fs_read_dir(resolved_path, fetch_directory_sources, sources);
+        unreadable_count += fs_read_dir(resolved_path, fetch_directory_sources, sources);
         resolved_path = NULL;
     }
+    return unreadable_count;
 }
 
 bool fetch_directory_sources(const char * name, const char * source_path, void * data, unsigned int * flags)
@@ -91,9 +93,6 @@ bool fetch_directory_sources(const char * name, const char * source_path, void *
 
 void fetch_one_source(const char * source_path, struct array * sources, unsigned int * flags)
 {
-    if (!fs_is_file_exists(source_path)) {
-        testcalque_fatal_error("The file \"%s\" is not exists!", source_path);
-    }
     unsigned int i = 0;
     while (i < sources->count && strcmp(((struct source *) sources->items[i])->filename, source_path) != 0) {
         ++i;
@@ -121,7 +120,6 @@ void read_suites(
         store = cache_load(CACHE_FILENAME);
     }
 
-    test_suites->broken_files_count = 0;
     test_suites->suites = (struct test_suite **) memory_blob_pool_alloc(
         &memory_pool,
         sizeof(struct test_suite *) * sources->count

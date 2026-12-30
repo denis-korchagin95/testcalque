@@ -91,7 +91,7 @@ void init_tokenizer_context(struct tokenizer_context * context, const char * fil
     context->source = fopen(filename, "r");
 
     if (context->source == NULL) {
-        testcalque_fatal_error("Can't read file \"%s\": %s", filename, strerror(errno));
+        testcalque_unreadable_source_error(filename, errno);
     }
 }
 
@@ -100,7 +100,9 @@ void free_tokenizer_context(struct tokenizer_context * context)
     assert(context != NULL);
 
     context->filename = NULL;
-    fclose(context->source);
+    if (context->source != NULL) {
+        fclose(context->source);
+    }
 }
 
 int get_one_char(struct tokenizer_context * context)

@@ -18,7 +18,8 @@ bool fs_check_extension(const char * path, const char * extension);
 
 typedef bool fs_read_dir_func(const char * name, const char * path, void * context, unsigned int * flags);
 
-void fs_read_dir(const char * path, fs_read_dir_func * read_dir_func, void * context);
+/* returns the number of the directories that cannot be read */
+unsigned int fs_read_dir(const char * path, fs_read_dir_func * read_dir_func, void * context);
 const char * fs_resolve_path(const char * path);
 const char * fs_find_program(const char * name);
 
