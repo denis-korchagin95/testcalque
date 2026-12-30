@@ -15,6 +15,7 @@ print_test "Unreadable test" > tests/b.test
 print_test "Last test" > tests/c.test
 print_test "Test in the closed directory" > tests/closed-dir/d.test
 print_test "Test without access" > tests/no-entry-dir/e.test
+ln -s closed-dir/d.test tests/link.test
 
 chmod 000 tests/b.test tests/closed-dir
 chmod 600 tests/no-entry-dir

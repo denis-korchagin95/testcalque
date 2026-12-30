@@ -108,10 +108,14 @@ unsigned int fs_read_dir(const char * path, fs_read_dir_func * read_dir_func, vo
 
             /* some file systems do not report the type */
             if (entry->d_type == DT_LNK || entry->d_type == DT_UNKNOWN) {
-                entry_path = fs_resolve_path(entry_path);
-                if (entry_path != NULL && stat(entry_path, &st_buf) == 0) {
+                const char * resolved_path = fs_resolve_path(entry_path);
+                if (resolved_path != NULL && stat(resolved_path, &st_buf) == 0) {
+                    entry_path = resolved_path;
                     is_dir = S_ISDIR(st_buf.st_mode);
                     is_file = S_ISREG(st_buf.st_mode);
+                } else if (errno == EACCES) {
+                    /* unlike a broken link, it must not be ignored: the error is shown when the file is read */
+                    is_file = true;
                 }
                 /* a link can lead to its own parent */
                 if (is_dir) {

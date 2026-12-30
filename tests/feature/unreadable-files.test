@@ -10,11 +10,12 @@ Test Suite: c.test
 
 Time: {{any}}
 FAILED!
-Passed: 2, Skipped: 0, Errors: 3, Failed: 0, Incomplete: 0
+Passed: 2, Skipped: 0, Errors: 4, Failed: 0, Incomplete: 0
 
 @expectOutput("stderr")
 Can't open directory "{{any}}/tests/closed-dir": Permission denied
 Can't read file "{{any}}/tests/b.test": Permission denied
+Can't read file "{{any}}/tests/link.test": Permission denied
 Can't read file "{{any}}/tests/no-entry-dir/e.test": Permission denied
 
 @endtest
