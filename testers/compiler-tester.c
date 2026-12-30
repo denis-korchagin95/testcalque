@@ -20,9 +20,9 @@ int main(int argc, char * argv[])
 
     memory_blob_pool_init_pools();
 
-    struct slist sources;
+    struct array sources = {NULL, 0, 0};
 
     fetch_sources(argc, argv, &sources);
 
-    return compile_test_suite(list_get_owner(sources.next, struct source, list_entry)) == NULL;
+    return compile_test_suite(sources.items[0]) == NULL;
 }

@@ -12,6 +12,5 @@ struct source * make_source(const char * filename, bool without_copying)
     } else {
         source->filename = duplicate_cstring(filename);
     }
-    slist_init(&source->list_entry);
     return source;
 }

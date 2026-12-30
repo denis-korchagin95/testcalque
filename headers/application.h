@@ -3,7 +3,7 @@
 
 #include <stdio.h>
 
-#include "list.h"
+#include "array.h"
 
 #define RUN_MODE_PASSTHROUGH    (1)
 #define RUN_MODE_DETAIL         (2)
@@ -34,11 +34,11 @@ struct test_suites
 extern int no_summary;
 
 void init_application_context(struct application_context * application_context);
-void fetch_sources(int argc, char * argv[], struct slist * sources);
+void fetch_sources(int argc, char * argv[], struct array * sources);
 struct cache_store;
 
 void read_suites(
-    struct slist * sources,
+    struct array * sources,
     struct test_suites * test_suites,
     struct application_context * application_context,
     struct cache_store ** out_cache_store

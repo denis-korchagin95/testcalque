@@ -34,7 +34,7 @@ struct test_requirement_compiler_context
 typedef struct abstract_test * test_compiler_func(struct ast_test * ast_test);
 typedef void test_requirement_compiler_func(struct test_requirement_compiler_context * context);
 
-static struct test_suite * do_compile_test_suite(struct source * source, struct slist * ast_tests);
+static struct test_suite * do_compile_test_suite(struct source * source, struct array * ast_tests);
 static struct abstract_test * compile_test(struct ast_test * ast_test);
 static struct abstract_test * program_runner_test_compiler(struct ast_test * ast_test);
 static void test_arguments_compiler(struct abstract_test * test, struct ast_test * ast_test);
@@ -85,7 +85,7 @@ struct test_suite * compile_test_suite(struct source * source)
     return test_suite;
 }
 
-struct test_suite * do_compile_test_suite(struct source * source, struct slist * ast_tests)
+struct test_suite * do_compile_test_suite(struct source * source, struct array * ast_tests)
 {
     assert(source != NULL);
     assert(ast_tests != NULL);
@@ -98,16 +98,16 @@ struct test_suite * do_compile_test_suite(struct source * source, struct slist *
     struct abstract_test * test;
     struct ast_test * ast_test;
 
-    struct test_suite * test_suite = make_test_suite(source, name, slist_count(ast_tests));
+    struct test_suite * test_suite = make_test_suite(source, name, ast_tests->count);
 
-    unsigned int i = 0;
+    unsigned int i;
 
-    slist_foreach(iterator, ast_tests, {
-        ast_test = list_get_owner(iterator, struct ast_test, list_entry);
+    for (i = 0; i < ast_tests->count; ++i) {
+        ast_test = ast_tests->items[i];
         test = compile_test(ast_test);
         test->test_suite = test_suite;
-        test_suite->tests[i++] = test;
-    });
+        test_suite->tests[i] = test;
+    }
 
     return test_suite;
 }
@@ -156,13 +156,14 @@ struct ast_requirement * find_ast_requirement_by_name(
 ) {
     assert(ast_test != NULL);
     size_t len = strlen(requirement_name);
+    unsigned int i;
     struct ast_requirement * requirement;
-    slist_foreach(iterator, &ast_test->requirements, {
-        requirement = list_get_owner(iterator, struct ast_requirement, list_entry);
+    for (i = 0; i < ast_test->requirements.count; ++i) {
+        requirement = ast_test->requirements.items[i];
         if (requirement->name->len == len && strncmp(requirement->name->value, requirement_name, len) == 0) {
             return requirement;
         }
-    });
+    }
     return NULL;
 }
 
@@ -170,18 +171,19 @@ struct abstract_test * program_runner_test_compiler(struct ast_test * ast_test)
 {
     struct test_requirement_compiler_context context;
     struct program_runner_test * test = make_program_runner_test();
+    unsigned int i;
 
     context.has_expected_stdout = false;
     context.has_expected_stderr = false;
 
     test_arguments_compiler((struct abstract_test *) test, ast_test);
-    slist_foreach(iterator, &ast_test->requirements, {
-        struct ast_requirement * requirement = list_get_owner(iterator, struct ast_requirement, list_entry);
+    for (i = 0; i < ast_test->requirements.count; ++i) {
+        struct ast_requirement * requirement = ast_test->requirements.items[i];
         test_requirement_compiler_func * test_requirement_compiler = resolve_test_requirement_compiler(requirement);
         context.test = test;
         context.requirement = requirement;
         test_requirement_compiler(&context);
-    });
+    }
     if (
         test->program_args != NULL
         && strstr(test->program_args->value, "{{file}}") != NULL
@@ -232,12 +234,9 @@ void given_test_requirement_compiler(struct test_requirement_compiler_context * 
         duplicate_requirement_error(context);
     }
     struct string * given_type = NULL, * given_filename = NULL, * given_path = NULL;
-    slist_foreach(iterator, &context->requirement->arguments, {
-        struct ast_requirement_argument * argument = list_get_owner(
-                iterator,
-        struct ast_requirement_argument,
-        list_entry
-        );
+    unsigned int i;
+    for (i = 0; i < context->requirement->arguments.count; ++i) {
+        struct ast_requirement_argument * argument = context->requirement->arguments.items[i];
         if (argument->name == NULL || strcmp("type", argument->name->value) == 0) {
             if (given_type != NULL) {
                 jcunit_source_error(context->requirement->position, "Cannot be both definition of 'type' named and unnamed or redefinition of 'type' for the 'given' requirement!");
@@ -260,7 +259,7 @@ void given_test_requirement_compiler(struct test_requirement_compiler_context * 
             continue;
         }
         jcunit_source_error(context->requirement->position, "Unknown named argument '%s' for the 'given' requirement!", argument->name->value);
-    });
+    }
     if (given_type == NULL) {
         jcunit_source_error(context->requirement->position, "Missing the 'type' named argument (can be unnamed) for the 'given' requirement!");
     }
@@ -344,12 +343,9 @@ void when_run_requirement_compiler(struct test_requirement_compiler_context * co
         jcunit_source_error(context->requirement->position, "The 'whenRun' requirement must not contain any content!");
     }
     struct string * program = NULL, * args = NULL;
-    slist_foreach(argument_iterator, &context->requirement->arguments, {
-        struct ast_requirement_argument * argument = list_get_owner(
-            argument_iterator,
-            struct ast_requirement_argument,
-            list_entry
-        );
+    unsigned int i;
+    for (i = 0; i < context->requirement->arguments.count; ++i) {
+        struct ast_requirement_argument * argument = context->requirement->arguments.items[i];
         if (argument->name == NULL || strcmp("program", argument->name->value) == 0) {
             if (program != NULL) {
                 jcunit_source_error(context->requirement->position, "Cannot be both definition of 'program' named and unnamed for the 'whenRun' requirement!");
@@ -365,7 +361,7 @@ void when_run_requirement_compiler(struct test_requirement_compiler_context * co
             continue;
         }
         jcunit_source_error(context->requirement->position, "Unknown named argument '%s' for the 'whenRun' requirement!", argument->name->value);
-    });
+    }
     if (program == NULL) {
         jcunit_source_error(context->requirement->position, "Missing the 'program' named argument (can be unnamed) for the 'whenRun' requirement!");
     }
@@ -393,18 +389,14 @@ void when_run_requirement_compiler(struct test_requirement_compiler_context * co
 void expect_output_requirement_compiler(struct test_requirement_compiler_context * context)
 {
     struct string * content = context->requirement->content;
-    unsigned int arguments_count = slist_count(&context->requirement->arguments);
+    unsigned int arguments_count = context->requirement->arguments.count;
     if (arguments_count == 0) {
         jcunit_source_error(context->requirement->position, "No arguments are given for 'expectOutput' directive!");
     }
     if (arguments_count > 1) {
         jcunit_source_error(context->requirement->position, "The 'expectOutput' requirement must have exactly one argument!");
     }
-    struct ast_requirement_argument * argument = list_get_owner(
-        context->requirement->arguments.next,
-        struct ast_requirement_argument,
-        list_entry
-    );
+    struct ast_requirement_argument * argument = context->requirement->arguments.items[0];
     if (argument->name != NULL && strcmp("stream", argument->name->value) != 0) {
         jcunit_source_error(context->requirement->position, "Unexpected named argument '%s' for the 'expectOutput' requirement!", argument->name->value);
     }
@@ -449,14 +441,10 @@ void expect_exit_code_requirement_compiler(struct test_requirement_compiler_cont
     if (context->requirement->content != NULL) {
         jcunit_source_error(context->requirement->position, "The 'expectExitCode' requirement must not contain any content!");
     }
-    if (slist_count(&context->requirement->arguments) != 1) {
+    if (context->requirement->arguments.count != 1) {
         jcunit_source_error(context->requirement->position, "The 'expectExitCode' requirement must have exactly one argument!");
     }
-    argument = list_get_owner(
-        context->requirement->arguments.next,
-        struct ast_requirement_argument,
-        list_entry
-    );
+    argument = context->requirement->arguments.items[0];
     if (argument->name != NULL && strcmp("code", argument->name->value) != 0) {
         jcunit_source_error(context->requirement->position, "Unknown named argument '%s' for the 'expectExitCode' requirement!", argument->name->value);
     }
@@ -475,7 +463,7 @@ void should_be_skipped_requirement_compiler(struct test_requirement_compiler_con
     if (context->test->base.flags & TEST_FLAG_SKIPPED) {
         duplicate_requirement_error(context);
     }
-    if (!list_is_empty(&context->requirement->arguments)) {
+    if (context->requirement->arguments.count > 0) {
         jcunit_source_error(context->requirement->position, "The 'shouldBeSkipped' requirement must not have any arguments!");
     }
     if (context->requirement->content != NULL) {
@@ -518,12 +506,9 @@ int resolve_stream_code_by_name(struct string * name)
 void test_arguments_compiler(struct abstract_test * test, struct ast_test * ast_test)
 {
     struct string * name = NULL;
-    slist_foreach(iterator, &ast_test->arguments, {
-        struct ast_requirement_argument * argument = list_get_owner(
-            iterator,
-            struct ast_requirement_argument,
-            list_entry
-        );
+    unsigned int i;
+    for (i = 0; i < ast_test->arguments.count; ++i) {
+        struct ast_requirement_argument * argument = ast_test->arguments.items[i];
         if (argument->name == NULL || strcmp("name", argument->name->value) == 0) {
             if (name != NULL) {
                 jcunit_source_error(ast_test->position, "Cannot be both definition of 'name' named and unnamed for the 'test' directive!");
@@ -546,7 +531,7 @@ void test_arguments_compiler(struct abstract_test * test, struct ast_test * ast_
             continue;
         }
         jcunit_source_error(ast_test->position, "Unknown named argument '%s' for the 'test' directive!", argument->name->value);
-    });
+    }
     if (name == NULL) {
         jcunit_source_error(ast_test->position, "Missing the 'name' named argument (can be unnamed) for the 'test' directive!");
     }

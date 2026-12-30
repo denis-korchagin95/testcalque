@@ -6,7 +6,7 @@
 #include "headers/source.h"
 #include "headers/fs.h"
 #include "headers/compiler.h"
-#include "headers/list.h"
+#include "headers/array.h"
 #include "headers/show-result.h"
 #include "headers/test-iterator.h"
 #include "headers/errors.h"
@@ -15,12 +15,8 @@
 #include "headers/cache.h"
 
 
-#define SOURCES_CACHE_INITIAL_CAPACITY (1024)
 #define TEST_RESULT_PER_LINE (50)
 
-static const char ** sources_cache = NULL;
-static unsigned int sources_cache_capacity = 0;
-static unsigned int sources_cache_pos = 0;
 static const char * default_tests_path = "./tests";
 int no_summary = 0;
 
@@ -31,8 +27,7 @@ typedef void test_mode_func(
 );
 
 static bool fetch_directory_sources(const char * name, const char * source_path, void * data, unsigned int * flags);
-static void fetch_one_source(const char * source_path, struct slist *** end_sources, unsigned int * flags);
-static void sources_cache_add(const char * source_path);
+static void fetch_one_source(const char * source_path, struct array * sources, unsigned int * flags);
 static void run_suites_in_detail_mode(
     struct test_iterator * test_iterator,
     struct tests_results ** tests_results,
@@ -52,11 +47,10 @@ void init_application_context(struct application_context * application_context)
     application_context->timeout = DEFAULT_TEST_TIMEOUT;
 }
 
-void fetch_sources(int argc, char * argv[], struct slist * sources)
+void fetch_sources(int argc, char * argv[], struct array * sources)
 {
     const char * resolved_path;
     int i;
-    struct slist ** end_sources = &sources->next;
     for(i = 1; i < argc; ++i) {
         const char * arg = argv[i];
         if (strncmp("--", arg, 2) == 0) {
@@ -67,13 +61,13 @@ void fetch_sources(int argc, char * argv[], struct slist * sources)
             jcunit_fatal_error("Can't to resolve the path \"%s\"!", arg);
         }
         if (fs_is_dir(resolved_path)) {
-            fs_read_dir(resolved_path, fetch_directory_sources, &end_sources);
+            fs_read_dir(resolved_path, fetch_directory_sources, sources);
             resolved_path = NULL;
             continue;
         }
-        fetch_one_source(resolved_path, &end_sources, NULL);
+        fetch_one_source(resolved_path, sources, NULL);
     }
-    if (list_is_empty(sources)) {
+    if (sources->count == 0) {
         resolved_path = fs_resolve_path(default_tests_path);
         if (resolved_path == NULL) {
             jcunit_fatal_error("There are no files provided or default tests path \"%s\" not found!", default_tests_path);
@@ -81,7 +75,7 @@ void fetch_sources(int argc, char * argv[], struct slist * sources)
         if (!fs_is_dir(resolved_path)) {
             jcunit_fatal_error("Can't found the specified directory \"%s\"!", default_tests_path);
         }
-        fs_read_dir(resolved_path, fetch_directory_sources, &end_sources);
+        fs_read_dir(resolved_path, fetch_directory_sources, sources);
         resolved_path = NULL;
     }
 }
@@ -95,49 +89,31 @@ bool fetch_directory_sources(const char * name, const char * source_path, void *
     return true;
 }
 
-void fetch_one_source(const char * source_path, struct slist *** end_sources, unsigned int * flags)
+void fetch_one_source(const char * source_path, struct array * sources, unsigned int * flags)
 {
     if (!fs_is_file_exists(source_path)) {
         jcunit_fatal_error("The file \"%s\" is not exists!", source_path);
     }
     unsigned int i = 0;
-    while (i < sources_cache_pos && strcmp(sources_cache[i], source_path) != 0) {
+    while (i < sources->count && strcmp(((struct source *) sources->items[i])->filename, source_path) != 0) {
         ++i;
     }
-    if (i == sources_cache_pos) {
+    if (i == sources->count) {
         if (flags != NULL)
             *flags |= FS_FLAG_USE_PATH;
-        sources_cache_add(source_path);
-        struct source * source = make_source(source_path, true);
-        slist_append(*end_sources, &source->list_entry);
+        array_append(sources, make_source(source_path, true));
     }
-}
-
-void sources_cache_add(const char * source_path)
-{
-    if (sources_cache_pos >= sources_cache_capacity) {
-        unsigned int new_capacity = sources_cache_capacity == 0
-            ? SOURCES_CACHE_INITIAL_CAPACITY
-            : sources_cache_capacity * 2;
-        const char ** new_cache = memory_blob_pool_alloc(&memory_pool, new_capacity * sizeof(const char *));
-        if (sources_cache_pos > 0) {
-            memcpy(new_cache, sources_cache, sources_cache_pos * sizeof(const char *));
-        }
-        sources_cache = new_cache;
-        sources_cache_capacity = new_capacity;
-    }
-    sources_cache[sources_cache_pos++] = source_path;
 }
 
 void read_suites(
-    struct slist * sources,
+    struct array * sources,
     struct test_suites * test_suites,
     struct application_context * application_context,
     struct cache_store ** out_cache_store
 ) {
     int use_cache = !(application_context->options & OPTION_NO_CACHE);
     struct cache_store * store = NULL;
-    unsigned int i = 0;
+    unsigned int i, suites_count = 0;
 
     if (use_cache) {
         cache_init();
@@ -148,10 +124,10 @@ void read_suites(
     test_suites->broken_files_count = 0;
     test_suites->suites = (struct test_suite **) memory_blob_pool_alloc(
         &memory_pool,
-        sizeof(struct test_suite *) * slist_count(sources)
+        sizeof(struct test_suite *) * sources->count
     );
-    slist_foreach_safe(iterator, sources, {
-        struct source * source = list_get_owner(iterator, struct source, list_entry);
+    for (i = 0; i < sources->count; ++i) {
+        struct source * source = sources->items[i];
         struct test_suite * suite = NULL;
         if (store != NULL) {
             suite = cache_lookup(store, source);
@@ -166,10 +142,10 @@ void read_suites(
                 cache_update(store, source, suite);
             }
         }
-        test_suites->suites[i++] = suite;
-    });
+        test_suites->suites[suites_count++] = suite;
+    }
 
-    test_suites->suites_count = i;
+    test_suites->suites_count = suites_count;
 
     *out_cache_store = store;
 }

@@ -1,29 +1,26 @@
 #ifndef JCUNIT_AST_H
 #define JCUNIT_AST_H 1
 
-#include "list.h"
+#include "array.h"
 #include "string.h"
 #include "errors.h"
 
 struct ast_test
 {
-    struct slist list_entry;
-    struct slist arguments;
-    struct slist requirements;
+    struct array arguments;
+    struct array requirements;
     struct source_position position;
 };
 
 struct ast_requirement_argument
 {
-    struct slist list_entry;
     struct string * name;
     struct string * value;
 };
 
 struct ast_requirement
 {
-    struct slist list_entry;
-    struct slist arguments;
+    struct array arguments;
     struct string * name;
     struct string * content;
     struct source_position position;

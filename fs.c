@@ -9,6 +9,7 @@
 #include <limits.h>
 
 #include "headers/fs.h"
+#include "headers/array.h"
 #include "headers/errors.h"
 #include "headers/util.h"
 #include "headers/allocator.h"
@@ -61,19 +62,11 @@ static int compare_entries(const struct dirent ** left, const struct dirent ** r
     return strcmp((*left)->d_name, (*right)->d_name);
 }
 
-static void append_path(struct list * paths, const char * path)
+static bool has_path(struct array * paths, const char * path)
 {
-    struct path_list * new_path = memory_blob_pool_alloc(&memory_pool, sizeof(struct path_list));
-    list_init(&new_path->list_entry);
-    new_path->path = path;
-    list_append(paths, &new_path->list_entry);
-}
-
-static bool has_path(struct list * paths, const char * path)
-{
-    struct list * iterator;
-    for (iterator = paths->next; iterator != paths; iterator = iterator->next) {
-        if (strcmp(list_get_owner(iterator, struct path_list, list_entry)->path, path) == 0) {
+    unsigned int i;
+    for (i = 0; i < paths->count; ++i) {
+        if (strcmp(paths->items[i], path) == 0) {
             return true;
         }
     }
@@ -82,15 +75,14 @@ static bool has_path(struct list * paths, const char * path)
 
 void fs_read_dir(const char * path, fs_read_dir_func * read_dir_func, void * context)
 {
-    struct list queue, linked_directories;
+    struct array directories = {NULL, 0, 0}, linked_directories = {NULL, 0, 0};
+    unsigned int next_directory;
     bool request_to_quit = false;
 
-    list_init(&queue);
-    list_init(&linked_directories);
-    append_path(&queue, path);
+    array_append(&directories, (char *) path);
 
-    while (!request_to_quit && !list_is_empty(&queue)) {
-        const char * directory = list_get_owner(list_shift(&queue), struct path_list, list_entry)->path;
+    for (next_directory = 0; !request_to_quit && next_directory < directories.count; ++next_directory) {
+        const char * directory = directories.items[next_directory];
         uint32_t directory_len = strlen(directory);
         struct dirent ** entries;
         int i, entries_count = scandir(directory, &entries, NULL, compare_entries);
@@ -123,13 +115,13 @@ void fs_read_dir(const char * path, fs_read_dir_func * read_dir_func, void * con
                     if (has_path(&linked_directories, entry_path)) {
                         is_dir = false;
                     } else {
-                        append_path(&linked_directories, entry_path);
+                        array_append(&linked_directories, (char *) entry_path);
                     }
                 }
             }
 
             if (is_dir) {
-                append_path(&queue, entry_path);
+                array_append(&directories, (char *) entry_path);
             } else if (is_file) {
                 unsigned int fs_flags = 0;
                 request_to_quit = !read_dir_func(entry->d_name, entry_path, context, &fs_flags);

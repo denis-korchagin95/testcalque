@@ -64,12 +64,11 @@ int main(int argc, char * argv[])
 
     memory_blob_pool_init_pools();
 
-    struct slist sources;
-    slist_init(&sources);
+    struct array sources = {NULL, 0, 0};
 
     fetch_sources(argc, argv, &sources);
 
-    if (slist_count(&sources) == 0) {
+    if (sources.count == 0) {
         fprintf(stdout, "No sources found!\n");
         exit(exit_code);
     }
@@ -78,8 +77,6 @@ int main(int argc, char * argv[])
     struct cache_store * cache_store_to_save = NULL;
 
     read_suites(&sources, &test_suites, &application_context, &cache_store_to_save);
-
-    slist_protect(&sources);
 
     if (
         test_suites.broken_files_count == 0

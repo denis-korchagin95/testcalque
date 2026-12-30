@@ -32,7 +32,7 @@ all: build
 OBJECTS+=main.o
 OBJECTS+=tokenizer.o
 OBJECTS+=string.o
-OBJECTS+=list.o
+OBJECTS+=array.o
 OBJECTS+=ast.o
 OBJECTS+=parse.o
 OBJECTS+=runner.o
@@ -61,9 +61,9 @@ OBJECTS_TOKENIZER_TESTER=$(TESTERS_PATH)tokenizer-tester.o print.o tokenizer.o s
 OBJECTS_TOKENIZER_SPECIAL_MODE_TESTER=$(TESTERS_PATH)tokenizer-special-mode-tester.o print.o tokenizer.o \
 string.o util.o options.o errors.o allocator.o
 OBJECTS_PARSER_TESTER=$(TESTERS_PATH)parser-tester.o print.o tokenizer.o string.o util.o options.o parse.o \
-ast.o list.o errors.o allocator.o
+ast.o array.o errors.o allocator.o
 OBJECTS_COMPILER_TESTER=$(TESTERS_PATH)compiler-tester.o print.o tokenizer.o string.o util.o options.o \
-parse.o ast.o list.o compiler.o errors.o application.o fs.o source.o show-result.o test-iterator.o runner.o \
+parse.o ast.o array.o compiler.o errors.o application.o fs.o source.o show-result.o test-iterator.o runner.o \
 child-process.o stop-handler.o allocator.o diff.o match.o cache.o
 
 build: $(addprefix $(OBJ), $(OBJECTS)) | dependencies
@@ -96,7 +96,7 @@ allocator-tester: $(addprefix $(OBJ), $(OBJECTS_ALLOCATOR_TESTER))
 
 dependencies:
 	@rm -rf $(DEPENDENCIES_FILE)
-	@$(foreach file, $(OBJECTS), $(CC) -MT $(OBJ)$(file) -MM $(patsubst %.o, %.c, $(file)) >> $(DEPENDENCIES_FILE);)
+	@$(foreach file, $(OBJECTS), $(CC) -MT $(OBJ)$(file) -MM -MP $(patsubst %.o, %.c, $(file)) >> $(DEPENDENCIES_FILE);)
 
 test:
 	$(BIN)$(PROGRAM) --colors tests/
@@ -123,6 +123,7 @@ clean:
 	rm -rfv $(OBJ)*.o
 	rm -rfv $(OBJ_TESTERS)*.o
 	rm -rfv $(BIN_TESTERS)*
+	rm -fv $(DEPENDENCIES_FILE)
 
 $(OBJ)%.o: %.c
 	$(CC) $(CFLAGS) -c $(SRC)$*.c -o $@

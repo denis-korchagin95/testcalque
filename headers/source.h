@@ -3,10 +3,7 @@
 
 #include <stdbool.h>
 
-#include "list.h"
-
 struct source {
-    struct slist list_entry;
     const char * filename;
 };
 

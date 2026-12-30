@@ -5,18 +5,11 @@
 #include <stdint.h>
 
 #include "string.h"
-#include "list.h"
 
 #define PATH_SEPARATOR '/'
 #define PATH_LIST_SEPARATOR ':'
 
 #define FS_FLAG_USE_PATH (1)
-
-struct path_list
-{
-    struct list list_entry;
-    const char * path;
-};
 
 bool fs_is_file_exists(const char * path);
 bool fs_is_file_executable(const char * path);

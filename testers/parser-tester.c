@@ -24,9 +24,9 @@ int main(int argc, char * argv[])
     struct tokenizer_context context;
     init_tokenizer_context(&context, argv[1]);
 
-    struct slist * list = parse_test_suite(&context);
+    struct array * tests = parse_test_suite(&context);
 
-    struct ast_test * test = list_get_owner(list->next, struct ast_test, list_entry);
+    struct ast_test * test = tests->items[0];
 
     print_ast_test(test, stdout);
 

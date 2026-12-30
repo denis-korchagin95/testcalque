@@ -5,7 +5,7 @@
 
 #define INDENT_WIDTH (4)
 
-static void do_print_directive_arguments(struct slist * arguments, FILE * output, unsigned int depth);
+static void do_print_directive_arguments(struct array * arguments, FILE * output, unsigned int depth);
 static void do_print_ast_requirements(struct ast_test * test, FILE * output, unsigned int depth);
 static void do_print_ast_requirement(struct ast_requirement * requirement, FILE * output, unsigned int depth, unsigned int requirement_number);
 static void do_print_ast_test(struct ast_test * test, FILE * output, unsigned int depth);
@@ -59,13 +59,12 @@ void do_print_ast_test(struct ast_test * test, FILE * output, unsigned int depth
 void do_print_ast_requirements(struct ast_test * test, FILE * output, unsigned int depth)
 {
     fprintf(output, "Requirements:\n");
-    unsigned int requirement_number = 0;
-    slist_foreach(iterator, &test->requirements, {
-        struct ast_requirement * requirement = list_get_owner(iterator, struct ast_requirement, list_entry);
-        ++requirement_number;
+    unsigned int i;
+    for (i = 0; i < test->requirements.count; ++i) {
+        struct ast_requirement * requirement = test->requirements.items[i];
         do_indent(output, depth + 1);
-        do_print_ast_requirement(requirement, output, depth + 1, requirement_number);
-    });
+        do_print_ast_requirement(requirement, output, depth + 1, i + 1);
+    }
 }
 
 void print_ast_requirement(struct ast_requirement * requirement, FILE * output)
@@ -88,20 +87,19 @@ void do_print_ast_requirement(struct ast_requirement * requirement, FILE * outpu
     }
 }
 
-void do_print_directive_arguments(struct slist * arguments, FILE * output, unsigned int depth)
+void do_print_directive_arguments(struct array * arguments, FILE * output, unsigned int depth)
 {
     fprintf(output, "Arguments:\n");
-    unsigned int argument_number = 0;
-    slist_foreach(iterator, arguments, {
-        struct ast_requirement_argument * argument = list_get_owner(iterator, struct ast_requirement_argument, list_entry);
-        ++argument_number;
+    unsigned int i;
+    for (i = 0; i < arguments->count; ++i) {
+        struct ast_requirement_argument * argument = arguments->items[i];
         do_indent(output, depth + 1);
         if (argument->name != NULL) {
-            fprintf(output, "Argument #%u: %s=\"%s\"\n", argument_number, argument->name->value, argument->value->value);
+            fprintf(output, "Argument #%u: %s=\"%s\"\n", i + 1, argument->name->value, argument->value->value);
         } else {
-            fprintf(output, "Argument #%u: \"%s\" (unnamed)\n", argument_number, argument->value->value);
+            fprintf(output, "Argument #%u: \"%s\" (unnamed)\n", i + 1, argument->value->value);
         }
-    });
+    }
 }
 
 static void do_indent(FILE * output, unsigned int depth)

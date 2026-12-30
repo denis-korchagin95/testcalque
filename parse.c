@@ -10,7 +10,7 @@
 struct directive_parse_context
 {
     struct string ** directive;
-    struct slist ** arguments_end;
+    struct array * arguments;
     bool has_unnamed_argument;
     struct source_position * position;
 };
@@ -32,12 +32,11 @@ static void parse_named_directive_argument(struct tokenizer_context * context, s
 static void skip_whitespaces(struct tokenizer_context * context);
 
 
-struct slist * parse_test_suite(struct tokenizer_context * context)
+struct array * parse_test_suite(struct tokenizer_context * context)
 {
     struct ast_test * ast_test;
 
-    struct slist * tests = make_slist();
-    struct slist ** tests_end = &tests->next;
+    struct array * tests = memory_blob_pool_alloc_zeroed(&memory_pool, sizeof(struct array));
 
     struct token * token = peek_one_token(context);
 
@@ -54,7 +53,7 @@ struct slist * parse_test_suite(struct tokenizer_context * context)
         }
         ast_test = parse_test(context);
 
-        slist_append(tests_end, &ast_test->list_entry);
+        array_append(tests, ast_test);
 
         token = peek_one_token(context);
     }
@@ -83,8 +82,6 @@ void parse_requirement_list(struct tokenizer_context * context, struct ast_test 
 
     struct ast_requirement * requirement = NULL;
 
-    struct slist ** requirements_end = slist_get_end(&(*ast_test)->requirements);
-
     for(;;) {
         token = peek_one_token(context);
         if (is_token_directive_equals(token, "endtest")) {
@@ -96,7 +93,7 @@ void parse_requirement_list(struct tokenizer_context * context, struct ast_test 
 
         requirement = make_ast_requirement();
         parse_requirement(context, *ast_test, requirement);
-        slist_append(requirements_end, &requirement->list_entry);
+        array_append(&(*ast_test)->requirements, requirement);
     }
 }
 
@@ -108,7 +105,7 @@ void parse_requirement(
     static char buffer[MAX_REQUIREMENT_CONTENT_SIZE] = {0};
     struct directive_parse_context directive_parse_context;
     directive_parse_context.directive = &requirement->name;
-    directive_parse_context.arguments_end = &requirement->arguments.next;
+    directive_parse_context.arguments = &requirement->arguments;
     directive_parse_context.has_unnamed_argument = false;
     directive_parse_context.position = &requirement->position;
     parse_directive(context, &directive_parse_context);
@@ -149,7 +146,7 @@ void parse_test_prolog(struct tokenizer_context * context, struct ast_test ** as
     struct string * directive = NULL;
     struct directive_parse_context directive_parse_context;
     directive_parse_context.directive = &directive;
-    directive_parse_context.arguments_end = &(*ast_test)->arguments.next;
+    directive_parse_context.arguments = &(*ast_test)->arguments;
     directive_parse_context.has_unnamed_argument = false;
     directive_parse_context.position = &(*ast_test)->position;
     parse_directive(context, &directive_parse_context);
@@ -162,19 +159,18 @@ void parse_test_prolog(struct tokenizer_context * context, struct ast_test ** as
 void parse_test_epilog(struct tokenizer_context * context)
 {
     struct string * directive = NULL;
-    struct slist arguments;
+    struct array arguments = {NULL, 0, 0};
     struct source_position position;
-    slist_init(&arguments);
     struct directive_parse_context directive_parse_context;
     directive_parse_context.directive = &directive;
-    directive_parse_context.arguments_end = &arguments.next;
+    directive_parse_context.arguments = &arguments;
     directive_parse_context.has_unnamed_argument = false;
     directive_parse_context.position = &position;
     parse_directive(context, &directive_parse_context);
     if (!string_equals_with_cstring(directive, "endtest")) { /* unreachable error for now */
         jcunit_source_error(position, "Expected endtest directive, but given '%.*s'!", directive->len, directive->value);
     }
-    if (!list_is_empty(&arguments)) {
+    if (arguments.count > 0) {
         jcunit_source_error(position, "Unexpected arguments for the 'endtest' directive!");
     }
     directive = NULL;
@@ -218,7 +214,7 @@ void parse_directive_argument(struct tokenizer_context * context, struct directi
     struct ast_requirement_argument * argument = ast_requirement_argument_alloc();
     argument->name = NULL;
     argument->value = token->content.string;
-    slist_append(directive_parse_context->arguments_end, &argument->list_entry);
+    array_append(directive_parse_context->arguments, argument);
     directive_parse_context->has_unnamed_argument = true;
 }
 
@@ -238,7 +234,7 @@ void parse_named_directive_argument(struct tokenizer_context * context, struct d
     struct ast_requirement_argument * argument = ast_requirement_argument_alloc();
     argument->name = name;
     argument->value = token->content.string;
-    slist_append(directive_parse_context->arguments_end, &argument->list_entry);
+    array_append(directive_parse_context->arguments, argument);
 }
 
 void parse_directive(struct tokenizer_context * context, struct directive_parse_context * directive_parse_context)
