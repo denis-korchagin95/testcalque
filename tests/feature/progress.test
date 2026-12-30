@@ -1,0 +1,13 @@
+@test("It should show the result of each test at once in the passthrough mode")
+@whenRun("./testers/show-progress.sh")
+@expectOutput("stdout")
+.
+@endtest
+
+@test("It should show the result of each test at once in the detail mode")
+@whenRun("./testers/show-progress.sh", args="--run-mode=detail")
+@expectOutput("stdout")
+Test Suite: progress.test
+          PASS First test
+
+@endtest
