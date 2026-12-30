@@ -5,6 +5,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <memory.h>
+#include <fcntl.h>
+#include <unistd.h>
 
 #include "headers/token.h"
 #include "headers/version.h"
@@ -23,9 +25,12 @@
 #define PROGRAM_NAME "testcalque"
 
 void show_help(const char * name, FILE * output);
+static void reserve_standard_streams(void);
 
 int main(int argc, char * argv[])
 {
+    reserve_standard_streams();
+
     struct application_context application_context;
     memset(&application_context, 0, sizeof(struct application_context));
     init_application_context(&application_context);
@@ -107,6 +112,17 @@ int main(int argc, char * argv[])
     fflush(stdout);
 
     exit(exit_code);
+}
+
+void reserve_standard_streams(void)
+{
+    int fd;
+
+    for (fd = STDIN_FILENO; fd <= STDERR_FILENO; ++fd) {
+        if (fcntl(fd, F_GETFD) < 0) {
+            open("/dev/null", O_RDWR);
+        }
+    }
 }
 
 void show_help(const char * name, FILE * output)

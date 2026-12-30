@@ -1,0 +1,25 @@
+@test("It should pass the stdin to programs when its own stdin is closed")
+@given("file", filename="closed-stdin.test")
+
+@@test("No given")
+@@whenRun("/bin/cat")
+@@expectOutput("stdout")
+@@endtest
+
+@@test("Given stdin")
+@@given("stdin")
+some content
+@@whenRun("/bin/cat")
+@@expectOutput("stdout")
+some content
+@@endtest
+
+@whenRun("./testers/closed-stdin.sh")
+@expectOutput("stdout")
+..                                                 (100%)
+
+Time: {{any}}
+OK!
+Passed: 2, Skipped: 0, Errors: 0, Failed: 0, Incomplete: 0
+
+@endtest
