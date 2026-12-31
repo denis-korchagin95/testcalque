@@ -49,30 +49,37 @@ struct source_position get_token_position(struct tokenizer_context * context, st
 struct token * get_one_string(struct tokenizer_context * context, int ch)
 {
     static char buffer[MAX_STRING_LEN] = {0};
-    char * w = buffer;
     ch = get_one_char(context);
     unsigned int len = 0;
-    while (len < MAX_STRING_LEN && ch != '"') {
+    for (;;) {
+        unsigned int backslashes = 0;
+        while (ch == '\\' && backslashes < 2 * MAX_STRING_LEN) {
+            ++backslashes;
+            ch = get_one_char(context);
+        }
+        bool closing_quote = ch == '"' && backslashes % 2 == 0;
+        if (ch == '"') {
+            /* Only the final backslash is consumed by an escaped quote. */
+            backslashes = closing_quote ? backslashes / 2 : backslashes - 1;
+        }
+        if (len + backslashes >= MAX_STRING_LEN) {
+            testcalque_source_error(get_current_position(context), "Too long string!");
+        }
         if (ch == EOF) {
             testcalque_source_error(get_current_position(context), "Unterminated string!");
         }
         if (ch == '\n') {
             testcalque_source_error(get_current_position(context), "Newline inside the string!");
         }
-        if (ch == '\\') {
-            int next = get_one_char(context);
-            if (next == '"') {
-                ch = next;
-            } else {
-                unget_one_char(context, next);
-            }
+        if (backslashes) {
+            memset(buffer + len, '\\', backslashes);
+            len += backslashes;
         }
-        *w++ = (char)ch;
-        ++len;
+        if (closing_quote) {
+            break;
+        }
+        buffer[len++] = (char)ch;
         ch = get_one_char(context);
-    }
-    if (len >= MAX_STRING_LEN) {
-        testcalque_source_error(get_current_position(context), "Too long string!");
     }
     struct token * token = make_token(context, TOKEN_KIND_STRING);
     token->content.string = make_string(buffer, len);

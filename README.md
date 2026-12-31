@@ -134,7 +134,9 @@ two  spaces
 @endtest
 ```
 
-Write `"` as `\"` in any quoted string, and `'` as `\'` outside single quotes. Any other backslash is kept as is, e.g. `args="a\nb"` passes `a\nb`.
+Write `"` as `\"` in any quoted string, and `'` as `\'` outside single quotes. Other backslashes are kept as is, e.g. `args="a\nb"` passes `a\nb`.
+
+To end a string with a backslash, double it. For example, `args="foo\\"` passes `foo\`. An even number of backslashes before `"` gives one backslash per pair and closes the string. With an odd number, only the last backslash escapes the quote and the preceding backslashes are kept.
 
 ### Placeholders
 
